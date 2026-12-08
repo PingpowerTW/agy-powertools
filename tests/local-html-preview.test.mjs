@@ -183,6 +183,8 @@ test('sidecar serves GET and HEAD with MIME and security headers and fails close
     const asset = await get(origin, base + 'assets/' + name);
     assert.equal(asset.status, 200, name);
     assert.equal(asset.headers['content-type'], type, name);
+    assert.equal(asset.headers['cross-origin-resource-policy'], 'cross-origin', name);
+    assert.equal(asset.headers['content-security-policy'], undefined, name);
   }
   assert.equal((await get(origin, base + 'assets/%2e%2e/index.htm')).status, 404);
   assert.equal((await get(origin, base + 'assets/../index.htm')).status, 404);

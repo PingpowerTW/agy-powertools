@@ -479,6 +479,36 @@ test('runClaudeExec rejects workspace-exec on Claude Code < 2.1.259 without spaw
     }
   });
   assert.equal(optedFullArgs[0].includes('--dangerously-skip-permissions'), true);
+
+  // 7. full-access with omitted cliVersion probes binary version so --permission-prompts none is preserved on >= 2.1.259
+  const probedFullArgs = [];
+  let probedVersionCount = 0;
+  await runClaudeExec({
+    binPath: '/usr/local/bin/claude',
+    prompt: 'Probed full access check',
+    permission: 'full-access',
+    permissionCeiling: 'full-access',
+    env: {},
+    isRunnableFn: () => true,
+    execFileFn: async () => {
+      probedVersionCount += 1;
+      return { stdout: '2.1.336 (Claude Code)\n', stderr: '' };
+    },
+    spawnFn: (_cmd, args) => {
+      probedFullArgs.push(args);
+      return makeFakeChild({
+        onStdinEnd: (_stdin, child) => {
+          child.stdout.write(`${JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: 'Done', usage: { input_tokens: 5, output_tokens: 2 } })}\n`);
+          child.stdout.end();
+          child.emit('close', 0);
+        }
+      });
+    }
+  });
+  assert.equal(probedVersionCount, 1);
+  assert.equal(probedFullArgs[0].includes('--dangerously-skip-permissions'), false);
+  assert.ok(probedFullArgs[0].includes('--permission-prompts'));
+  assert.ok(probedFullArgs[0].includes('none'));
 });
 
 test('runClaudeExec isolates stream-json state by (parent_tool_use_id, message.id) across interleaved parent and nested subagent events', async () => {

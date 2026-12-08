@@ -2,10 +2,14 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {dirname,resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {collectPackage,encodePackage,releaseName,sha256} from '../lib/package.mjs';
-import {buildNativeBundle} from './build-native-bundle.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),out=resolve(process.argv[2]||join(root,'dist'));
-buildNativeBundle(root);
+try{
+  const {buildNativeBundle}=await import('./build-native-bundle.mjs');
+  buildNativeBundle(root);
+}catch(err){
+  if(err?.code!=='ERR_MODULE_NOT_FOUND'&&err?.code!=='MODULE_NOT_FOUND')throw err;
+}
 const bundle=collectPackage(root),bytes=encodePackage(bundle),name=releaseName(bundle.version);
 mkdirSync(out,{recursive:true});writeFileSync(join(out,name),bytes);writeFileSync(join(out,name+'.sha256'),sha256(bytes)+'  '+name+'\n');
 // ZIP is for manual installation. Updates use the validated bundle.

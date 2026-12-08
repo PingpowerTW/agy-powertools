@@ -11,6 +11,7 @@ import {
   sanitizeAutoAllowLogEntry,
   installAutoAllow
 } from '../lib/native-auto-allow.mjs';
+import { nativeSource } from '../lib/native-host.mjs';
 import { getLocalePack, SUPPORTED_LANGUAGES } from '../lib/locales/index.mjs';
 import { toZhTw } from '../lib/zh-tw.mjs';
 
@@ -283,7 +284,6 @@ test('autoAllow approves multi-option permission prompts in Turbo mode with scop
     observeDelayMs: 0,
     submitDelayMs: 0,
     pollIntervalMs: 0,
-    allowUnsafeForTest: true,
     onApproved: info => approvedOnce.push(info)
   });
 
@@ -306,7 +306,6 @@ test('autoAllow approves multi-option permission prompts in Turbo mode with scop
     observeDelayMs: 0,
     submitDelayMs: 5,
     pollIntervalMs: 0,
-    allowUnsafeForTest: true,
     onApproved: info => approvedSession.push(info)
   });
 
@@ -333,8 +332,7 @@ test('autoAllow approves multi-option permission prompts in Turbo mode with scop
     signal: acPre.signal,
     observeDelayMs: 0,
     submitDelayMs: 0,
-    pollIntervalMs: 0,
-    allowUnsafeForTest: true
+    pollIntervalMs: 0
   });
   assert.equal(domGlobalPreselected.optionEls[0].clicks, 1);
   assert.equal(domGlobalPreselected.optionEls[0].getAttribute('aria-checked'), 'true');
@@ -413,8 +411,7 @@ test('autoAllow supports compact inline Allow / Deny bars only inside recognizab
     getOptions: () => ({ enabled: true, autoAllow: true, autoAllowTurboOnly: true, autoAllowScope: 'once' }),
     signal: ac.signal,
     observeDelayMs: 0,
-    pollIntervalMs: 0,
-    allowUnsafeForTest: true
+    pollIntervalMs: 0
   });
   assert.equal(allowBtn.clicks, 1);
   assert.equal(denyBtn.clicks, 0);
@@ -590,8 +587,7 @@ test('autoAllow respects autoAllowTurboOnly, split-pane isolation, master toggle
     signal: ac.signal,
     observeDelayMs: 0,
     submitDelayMs: 0,
-    pollIntervalMs: 0,
-    allowUnsafeForTest: true
+    pollIntervalMs: 0
   });
   assert.equal(dom.submitBtn.clicks, 0);
 
@@ -622,8 +618,7 @@ test('autoAllow respects autoAllowTurboOnly, split-pane isolation, master toggle
       signal: acOff.signal,
       observeDelayMs: 0,
       submitDelayMs: 0,
-      pollIntervalMs: 0,
-      allowUnsafeForTest: true
+      pollIntervalMs: 0
     });
     assert.equal(offDom.submitBtn.clicks, 0);
     acOff.abort();
@@ -639,8 +634,7 @@ test('autoAllow respects autoAllowTurboOnly, split-pane isolation, master toggle
     observeDelayMs: 40,
     submitDelayMs: 0,
     cooldownMs: 0,
-    pollIntervalMs: 0,
-    allowUnsafeForTest: true
+    pollIntervalMs: 0
   });
   raceOpts.autoAllow = false;
   raceCtrl.sync();
@@ -741,8 +735,7 @@ test('originalText on __agyLocalization enables accurate prompt matching across 
       signal: ac.signal,
       observeDelayMs: 0,
       submitDelayMs: 0,
-      pollIntervalMs: 0,
-      allowUnsafeForTest: true
+      pollIntervalMs: 0
     });
     assert.equal(submitBtn.clicks, 1, `${lang}: expected submit click`);
     ac.abort();
@@ -764,7 +757,6 @@ test('autoAllow enforces cooldown (default 900ms), WeakMap dedup, and maxAttempt
     submitDelayMs: 0,
     cooldownMs: 0,
     pollIntervalMs: 0,
-    allowUnsafeForTest: true,
     onEvent: e => events.push(e)
   });
   // Initial sync ran attempt #1.
@@ -791,8 +783,7 @@ test('autoAllow enforces cooldown (default 900ms), WeakMap dedup, and maxAttempt
     submitDelayMs: 0,
     cooldownMs: 40,
     maxAttempts: 3,
-    pollIntervalMs: 0,
-    allowUnsafeForTest: true
+    pollIntervalMs: 0
   });
   assert.equal(domCool.submitBtn.clicks, 1);
   ctrlCool.scan(); // Blocked by 40ms cooldown.
@@ -819,7 +810,6 @@ test('autoAllow emits clean structured audit events with zero forbidden dots and
     observeDelayMs: 0,
     submitDelayMs: 0,
     pollIntervalMs: 0,
-    allowUnsafeForTest: true,
     onEvent: e => events.push(e)
   });
   ctrl.scan();
@@ -843,7 +833,6 @@ test('autoAllow emits clean structured audit events with zero forbidden dots and
     observeDelayMs: 0,
     submitDelayMs: 0,
     pollIntervalMs: 0,
-    allowUnsafeForTest: true,
     onEvent: e => approvedEvents.push(e)
   });
   assert.equal(approvedEvents.length, 1);
@@ -906,8 +895,7 @@ test('selectApprovalOption never escalates once scope to session and delayed run
     signal: ac.signal,
     observeDelayMs: 25,
     submitDelayMs: 0,
-    pollIntervalMs: 0,
-    allowUnsafeForTest: true
+    pollIntervalMs: 0
   });
   // Mutate an option label before observeDelayMs fires so live fingerprint no longer matches scanned snapshot
   const firstOpt = dom.card.querySelector('[role="radio"],[role="option"],button');
@@ -917,19 +905,29 @@ test('selectApprovalOption never escalates once scope to session and delayed run
   ac.abort();
 });
 
-test('autoAllow is hard-disabled by default and blocks destructive command/secret prompts even when allowUnsafeForTest is true', () => {
-  const defaultDom = buildConversationDom({ modeLabel: 'Turbo' });
-  const acDefault = new AbortController();
-  const defaultCtrl = installAutoAllow(defaultDom.document, {
-    getOptions: () => ({ enabled: true, autoAllow: true, autoAllowTurboOnly: false, autoAllowScope: 'once' }),
-    signal: acDefault.signal,
-    observeDelayMs: 0,
-    submitDelayMs: 0,
-    pollIntervalMs: 0
-  });
-  assert.equal(defaultCtrl.scan(), 0);
-  assert.equal(defaultDom.submitBtn.clicks, 0);
-  acDefault.abort();
+test('autoAllow is hard-disabled via __agyAutoAllowHardDisabled injected by nativeSource and blocks destructive commands/secrets', () => {
+  const boot = nativeSource('https://127.0.0.1:4000', []);
+  assert.ok(boot.includes('globalThis.__agyAutoAllowHardDisabled=true;'));
+
+  const prevHard = globalThis.__agyAutoAllowHardDisabled;
+  try {
+    globalThis.__agyAutoAllowHardDisabled = true;
+    const defaultDom = buildConversationDom({ modeLabel: 'Turbo' });
+    const acDefault = new AbortController();
+    const defaultCtrl = installAutoAllow(defaultDom.document, {
+      getOptions: () => ({ enabled: true, autoAllow: true, autoAllowTurboOnly: false, autoAllowScope: 'once' }),
+      signal: acDefault.signal,
+      observeDelayMs: 0,
+      submitDelayMs: 0,
+      pollIntervalMs: 0
+    });
+    assert.equal(defaultCtrl.scan(), 0);
+    assert.equal(defaultDom.submitBtn.clicks, 0);
+    acDefault.abort();
+  } finally {
+    if (prevHard === undefined) delete globalThis.__agyAutoAllowHardDisabled;
+    else globalThis.__agyAutoAllowHardDisabled = prevHard;
+  }
 
   for (const promptTitle of [
     'Allow run rm -rf ./build',
@@ -945,8 +943,7 @@ test('autoAllow is hard-disabled by default and blocks destructive command/secre
       signal: acDanger.signal,
       observeDelayMs: 0,
       submitDelayMs: 0,
-      pollIntervalMs: 0,
-      allowUnsafeForTest: true
+      pollIntervalMs: 0
     });
     assert.equal(ctrlDanger.scan(), 0);
     assert.equal(dangerDom.submitBtn.clicks, 0);

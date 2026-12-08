@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { CDP_REPLY_CHUNK_CHARS, STATE_RECENT_SPEED_LIMIT, compactStateForRenderer, pricedSession, sendHostReply, startNativeIntegration } from '../lib/native-host.mjs';
+import { CDP_REPLY_CHUNK_CHARS, STATE_RECENT_SPEED_LIMIT, assembleRawNativeScripts, compactStateForRenderer, nativeSource, pricedSession, sendHostReply, startNativeIntegration } from '../lib/native-host.mjs';
 
 import { DEFAULT_SETTINGS, exportSettingsPayload } from '../lib/settings.mjs';
 
@@ -1310,4 +1310,21 @@ test('Issue #470: settings.set/reset/import broadcasts syncSettings to all Hub w
   assert.match(swarmAddedScripts[3].source, /"localizeHostUi":false/);
   assert.match(swarmAddedScripts[3].source, /globalThis\.__agyLocalization\?\.apply\("en",false\)/);
   assert.ok(swarmRemovedScripts.includes(beforeImportSwarmId));
+});
+
+test('assembleRawNativeScripts normalizes CRLF to LF and nativeSource loads minified bundle when source hash matches', () => {
+  const raw = assembleRawNativeScripts();
+  assert.equal(raw.includes('\r\n'), false);
+  const prevFlag = process.env.AGY_DISABLE_MINIFIED_BUNDLE;
+  try {
+    delete process.env.AGY_DISABLE_MINIFIED_BUNDLE;
+    const minSource = nativeSource('https://127.0.0.1:4000', []);
+    process.env.AGY_DISABLE_MINIFIED_BUNDLE = '1';
+    const rawSource = nativeSource('https://127.0.0.1:4000', []);
+    assert.ok(minSource.length < rawSource.length, `expected minified (${minSource.length}) < raw (${rawSource.length})`);
+    assert.ok(minSource.includes('globalThis.__agyAutoAllowHardDisabled=true;'));
+  } finally {
+    if (prevFlag === undefined) delete process.env.AGY_DISABLE_MINIFIED_BUNDLE;
+    else process.env.AGY_DISABLE_MINIFIED_BUNDLE = prevFlag;
+  }
 });
