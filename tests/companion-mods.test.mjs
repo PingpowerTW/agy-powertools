@@ -673,7 +673,7 @@ test('CompanionModsSection renders curated and local mods, supports copy prompt 
 
       const section = ui.find(tree, 'agy-companion-mods-section');
       assert.ok(section, 'CompanionModsSection must render in Advanced tab');
-      assert.match(ui.collectText(section), /插件的插件/);
+      assert.match(ui.collectText(section), /外掛的外掛/);
       assert.ok(ui.find(section, 'agy-mods-guide-link'));
       assert.ok(ui.find(section, 'agy-mods-refresh'));
       assert.equal(ui.find(section, 'agy-mods-banner'), null, 'naming banner must not clutter main UI');
@@ -695,10 +695,10 @@ test('CompanionModsSection renders curated and local mods, supports copy prompt 
       tree = ui.renderSettings();
       const supplierPop = ui.find(tree, 'agy-mod-popover-agy-supplier-models');
       assert.ok(supplierPop);
-      assert.match(ui.collectText(ui.find(supplierPop, 'agy-mod-pop-status-agy-supplier-models')), /已安装 v0\.5\.0/);
+      assert.match(ui.collectText(ui.find(supplierPop, 'agy-mod-pop-status-agy-supplier-models')), /已安裝 v0\.5\.0/);
       assert.equal(ui.find(supplierPop, 'agy-mod-open-agy-supplier-models').props.href, 'https://github.com/holoiallo/agy-supplier-models');
 
-      // Copy Agent install prompt button writes zh-CN prompt and shows copied state, resetting after 2000ms
+      // Copy Agent install prompt button writes zh-TW prompt and shows copied state, resetting after 2000ms
       const copyBtn = ui.find(supplierPop, 'agy-mod-copy-prompt-agy-supplier-models');
       assert.ok(copyBtn);
       copyBtn.props.onClick();
@@ -706,11 +706,11 @@ test('CompanionModsSection renders curated and local mods, supports copy prompt 
       tree = ui.renderSettings();
       assert.equal(clipboardWrites.length, 1);
       assert.ok(clipboardWrites[0].includes('https://github.com/holoiallo/agy-supplier-models'));
-      assert.match(ui.collectText(ui.find(tree, 'agy-mod-copy-prompt-agy-supplier-models')), /已复制提示词/);
+      assert.match(ui.collectText(ui.find(tree, 'agy-mod-copy-prompt-agy-supplier-models')), /已複製提示詞/);
       assert.equal(timers.at(-1).ms, 2000);
       timers.at(-1).fn();
       tree = ui.renderSettings();
-      assert.match(ui.collectText(ui.find(tree, 'agy-mod-copy-prompt-agy-supplier-models')), /复制 Agent 安装提示词/);
+      assert.match(ui.collectText(ui.find(tree, 'agy-mod-copy-prompt-agy-supplier-models')), /複製 Agent 安裝提示詞/);
 
       // Unlisted local mod row shows version/local indicator and popover omits repo/copy buttons
       const localCard = ui.find(tree, 'agy-mod-card-agy-powertools-mods-fastmode');
@@ -720,7 +720,7 @@ test('CompanionModsSection renders curated and local mods, supports copy prompt 
       tree = ui.renderSettings();
       const localPop = ui.find(tree, 'agy-mod-popover-agy-powertools-mods-fastmode');
       assert.ok(localPop);
-      assert.match(ui.collectText(ui.find(localPop, 'agy-mod-pop-status-agy-powertools-mods-fastmode')), /本地扩展 v1\.0\.2/);
+      assert.match(ui.collectText(ui.find(localPop, 'agy-mod-pop-status-agy-powertools-mods-fastmode')), /本機擴展 v1\.0\.2/);
       assert.equal(ui.find(localPop, 'agy-mod-open-agy-powertools-mods-fastmode'), null);
       assert.equal(ui.find(localPop, 'agy-mod-copy-prompt-agy-powertools-mods-fastmode'), null);
 
@@ -744,12 +744,12 @@ test('CompanionModsSection renders curated and local mods, supports copy prompt 
       assert.ok(clipboardWrites.at(-1).includes('Please review and install'));
 
       // 3. Cross-category search finds CompanionModsSection from General tab
-      ui.setLanguage('zh-CN');
+      ui.setLanguage('zh-TW');
       tree = ui.renderSettings();
       ui.find(tree, 'agy-settings-cat-general').props.onClick();
       tree = ui.renderSettings();
       const searchInput = ui.find(tree, 'agy-settings-search');
-      for (const q of ['插件的插件', '伴生插件', 'agy-powertools-mods', 'agy-supplier-models', 'agy-colab-panel', 'colab', 'Plugins for Powertools']) {
+      for (const q of ['外掛的外掛', '伴生外掛', 'agy-powertools-mods', 'agy-supplier-models', 'agy-colab-panel', 'colab', 'Plugins for Powertools']) {
         searchInput.props.onChange({ target: { value: q } });
         const filtered = ui.renderSettings();
         assert.ok(ui.find(filtered, 'agy-companion-mods-section'), `Search "${q}" must find CompanionModsSection`);
@@ -757,7 +757,8 @@ test('CompanionModsSection renders curated and local mods, supports copy prompt 
       searchInput.props.onChange({ target: { value: '' } });
       ui.find(ui.renderSettings(), 'agy-settings-cat-beta').props.onClick();
 
-      // 4. All 13 languages render CompanionModsSection cleanly with ZERO forbidden middle dots!
+      // 4. Both supported languages render CompanionModsSection cleanly with ZERO forbidden middle dots!
+      assert.deepEqual([...SUPPORTED_LANGUAGES], ['zh-TW', 'en']);
       for (const lang of SUPPORTED_LANGUAGES) {
         ui.setLanguage(lang);
         const langTree = ui.renderSettings();

@@ -788,7 +788,7 @@ test('AccountSwitcher, Quotas, and Settings implement master switch risk warning
   const triggerText = listUi.collectText(trigger);
   assert.ok(triggerText.includes('Alice Chen'));
   assert.ok(triggerText.includes('主力号'));
-  assert.equal(/\b周\s*\d+%/.test(triggerText), false);
+  assert.equal(/\b週\s*\d+%/.test(triggerText), false);
   assert.equal(triggerText.includes('20x'), false);
   assert.equal(triggerText.includes('\u00b7'), false);
 
@@ -800,17 +800,17 @@ test('AccountSwitcher, Quotas, and Settings implement master switch risk warning
   assert.ok(popText.includes('Bob Lin'));
   assert.ok(popText.includes('Argon'));
   assert.ok(popText.includes('5h'));
-  assert.ok(popText.includes('周'));
+  assert.ok(popText.includes('週'));
   assert.ok(popText.includes('86%'));
-  assert.ok(popText.includes('更新于 '));
+  assert.ok(popText.includes('更新於 '));
   assert.ok(popText.includes('设置'));
-  assert.equal(popText.includes('刷新全部额度'), false);
-  assert.equal(popText.includes('切换账号'), false);
-  assert.equal(popText.includes('5H 限额'), false);
-  assert.equal(popText.includes('实时同步'), false);
+  assert.equal(popText.includes('重新整理全部額度'), false);
+  assert.equal(popText.includes('切換帳號'), false);
+  assert.equal(popText.includes('5H 限額'), false);
+  assert.equal(popText.includes('實時同步'), false);
   assert.equal(popText.includes('已重置'), false);
   assert.equal(listUi.find(swTree, 'agy-account-row-acct-3').props.disabled, true);
-  assert.equal(listUi.collectText(listUi.find(swTree, 'agy-account-row-acct-2')).includes('切换'), false);
+  assert.equal(listUi.collectText(listUi.find(swTree, 'agy-account-row-acct-2')).includes('切換'), false);
   const popWinTabs = listUi.find(swTree, 'agy-popover-window-tabs');
   assert.ok(popWinTabs);
   // Switching popover window to weekly updates both popover and list view immediately
@@ -848,11 +848,11 @@ test('AccountSwitcher, Quotas, and Settings implement master switch risk warning
   assert.ok(listUi.find(listQuotas, 'agy-switch-account-acct-2'));
   assert.equal(listUi.find(listQuotas, 'agy-switch-account-acct-3'), null);
   const listText = listUi.collectText(listQuotas);
-  assert.ok(listText.indexOf('当前账号额度') < listText.indexOf('账号管理与切换'));
+  assert.ok(listText.indexOf('目前帳號額度') < listText.indexOf('帳號管理與切換'));
   assert.ok(listText.includes('Argon'));
   assert.ok(listText.includes('Plus 1'));
-  assert.ok(listText.includes('账号已禁用'));
-  assert.equal(listText.includes('实时同步'), false);
+  assert.ok(listText.includes('帳號已停用'));
+  assert.equal(listText.includes('實時同步'), false);
   assert.equal(listText.includes('\u00b7'), false);
   listUi.find(listQuotas, 'agy-refresh-quota-acct-1').props.onClick();
   assert.deepEqual(refreshedQuotas, ['acct-1', 'acct-1']);
@@ -870,7 +870,7 @@ test('AccountSwitcher, Quotas, and Settings implement master switch risk warning
   assert.equal(cardUi.collectText(cardUi.find(cardQuotas, 'agy-rename-account-acct-2')), '');
   const cardText = cardUi.collectText(cardQuotas);
   assert.ok(cardText.includes('Argon'));
-  assert.ok(cardText.includes('更新于 '));
+  assert.ok(cardText.includes('更新於 '));
   for (const banned of ['实时同步', '额度充裕', '部分限额接近耗尽', '切入后自动刷新最新额度', '5 小时已回满', '已重置（预计 100%）', '\u00b7']) {
     assert.equal(cardText.includes(banned), false, `Unexpected text: ${banned}`);
   }
@@ -890,18 +890,18 @@ test('Overview shows expired quota and reconciles request totals with Health too
     request('recorded-with-success', rangeStart + 2000, 'recorded'),
     request('recorded-alone', rangeStart + day + 60_000, 'recorded')
   ] });
-  assert.equal(ui.collectText(ui.find(tree, 'agy-range-summary')), '本轮周限额已过重置时间，待刷新最新周期');
+  assert.equal(ui.collectText(ui.find(tree, 'agy-range-summary')), '本輪週限額已過重置時間，待重新整理最新週期');
   const [requestsCard] = ui.findAll(tree, node => node.props?.className === 'pt-card pt-metric');
   assert.equal(ui.collectText(ui.findAll(requestsCard, node => node.props?.className === 'pt-value')[0]), '3');
-  assert.match(ui.collectText(requestsCard), /1 成功\s+0 错误\s+2 已记录\s+2 重试错误/);
+  assert.match(ui.collectText(requestsCard), /1 成功\s+0 错误\s+2 已记录\s+2 重試錯誤/);
 
   const [row] = ui.findAll(tree, node => node.props?.className === 'pt-health-row');
   assert.match(ui.collectText(row), /100%/);
   const cells = ui.findAll(row, node => node.props?.className === 'pt-health-cell');
-  assert.equal(cells[0].props['data-pt-tip'], '1/1 成功 + 1 已记录 / 2 重试错误');
+  assert.equal(cells[0].props['data-pt-tip'], '1/1 成功 + 1 已记录 / 2 重試錯誤');
   assert.equal(cells[8].props['data-pt-tip'], '1 已记录');
   assert.ok(cells[8].props.style.background);
-  assert.equal(cells[1].props['data-pt-tip'], '无请求');
+  assert.equal(cells[1].props['data-pt-tip'], '無請求');
   assert.equal(cells[1].props.style, undefined);
 });
 
@@ -945,7 +945,7 @@ test('Overview defaults to Current weekly quota (本轮周限额内用量), disp
 
   const rangeBtn = ui.find(overviewTree, 'agy-range');
   assert.ok(rangeBtn);
-  assert.ok(ui.collectText(rangeBtn).includes('本轮周限额内用量'));
+  assert.ok(ui.collectText(rangeBtn).includes('本輪週限額內用量'));
   assert.ok(ui.find(overviewTree, 'agy-range-weeklyQuota'));
 
   const summaryEl = ui.find(overviewTree, 'agy-range-summary');
@@ -984,7 +984,7 @@ test('Overview defaults to Current weekly quota (本轮周限额内用量), disp
   );
   const untouchedTree = untouchedUi.renderOverview({ requests: [] });
   const untouchedText = untouchedUi.collectText(untouchedUi.find(untouchedTree, 'agy-range-summary'));
-  assert.ok(untouchedText.includes('本轮周限额尚未开始消耗（剩余 100%）'));
+  assert.ok(untouchedText.includes('本輪週限額尚未開始消耗（剩餘 100%）'));
   assert.equal(untouchedText.includes('\u00b7'), false);
 
   // Loading state (dashboard === null) shows equal-height skeleton instead of fake zeros or empty text
@@ -1241,7 +1241,7 @@ test('quota tracker uses incremental checkpoint calibration when cross-device us
     const collapsedToggle = onUi.find(collapsedTree, 'agy-overview-quota-toggle');
     assert.equal(collapsedToggle.props['aria-expanded'], false);
     const collapsedText = onUi.collectText(collapsedTree);
-    assert.ok(collapsedText.includes('当前额度'));
+    assert.ok(collapsedText.includes('目前額度'));
     assert.ok(collapsedText.includes('72%'));
     assert.ok(!collapsedText.includes('Gemini'));
   } finally {
@@ -1628,7 +1628,7 @@ test('Quotas and AccountSwitcher fuse live active data, fix header identity drif
   assert.equal(bobChip.props['data-weekly-risk'], 'critical');
   assert.equal(bobChip.props['data-tone'], 'critical');
   assert.ok(ui.collectText(bobChip).includes('≈100%'));
-  assert.ok(ui.collectText(bobChip).includes('周 5%'));
+  assert.ok(ui.collectText(bobChip).includes('週 5%'));
   for (const banned of ['实时同步', '额度充裕', '部分限额接近耗尽', '切入后自动刷新最新额度', '5 小时已回满', '已重置（预计 100%）', '已重置', '\u00b7']) {
     assert.equal(qText.includes(banned), false, `Unexpected banned text in Quotas: ${banned}`);
   }
@@ -1750,13 +1750,13 @@ test('QuickPopover reuses full panels across all 6 tabs with lazy loading, badge
   const trigger = ui.find(tree, 'agy-titlebar-quick-trigger');
   assert.ok(trigger);
   assert.equal(ui.find(tree, 'agy-quick-trigger-badge')?.props?.['data-tone'], 'warning');
-  assert.equal(trigger.props['aria-label'], 'Powertools 快捷概览（低额度：Claude/GPT 5h 18%）');
+  assert.equal(trigger.props['aria-label'], 'Powertools 快捷概覽（低額度：Claude/GPT 5h 18%）');
   const tipNode = ui.find(tree, 'agy-quick-trigger-tooltip');
   assert.ok(tipNode);
   const tipRows = ui.findAll(tipNode, n => n.props?.className === 'pt-qp-tip-row');
   assert.equal(tipRows.length, 1);
   assert.equal(tipRows[0].props['data-tone'], 'warning');
-  assert.equal(ui.collectText(tipRows[0]).trim(), '低额度：Claude/GPT 5h 18%');
+  assert.equal(ui.collectText(tipRows[0]).trim(), '低額度：Claude/GPT 5h 18%');
   assert.ok(ui.find(tree, 'agy-quick-alert-callout'));
   assert.equal(ui.find(tree, 'agy-quick-popover'), null);
   assert.equal(dashboardLoads.length, 0);
@@ -1794,9 +1794,9 @@ test('QuickPopover reuses full panels across all 6 tabs with lazy loading, badge
   assert.deepEqual(
     critRows.map(r => [r.props['data-tone'], critProxyUi.collectText(r).trim()]),
     [
-      ['critical', '额度告急：Gemini 5h 6%'],
-      ['warning', '低额度：Claude/GPT 周 19%'],
-      ['warning', '独立代理待重启生效']
+      ['critical', '額度告急：Gemini 5h 6%'],
+      ['warning', '低額度：Claude/GPT 週 19%'],
+      ['warning', '獨立代理待重啟生效']
     ]
   );
   const critText = critProxyUi.collectText(critTipBox);
@@ -1822,7 +1822,7 @@ test('QuickPopover reuses full panels across all 6 tabs with lazy loading, badge
   assert.equal(healthyUi.find(healthyTree, 'agy-quick-trigger-badge'), null);
   assert.equal(healthyUi.find(healthyTree, 'agy-quick-alert-callout'), null);
   assert.equal(healthyUi.find(healthyTree, 'agy-quick-trigger-tooltip'), null);
-  assert.equal(healthyUi.find(healthyTree, 'agy-titlebar-quick-trigger')?.props?.['aria-label'], 'Powertools 快捷概览');
+  assert.equal(healthyUi.find(healthyTree, 'agy-titlebar-quick-trigger')?.props?.['aria-label'], 'Powertools 快捷概覽');
 
   // Open -> lazy loads once; all 6 full native components render cleanly with zero middle dots
   trigger.props.onClick();
@@ -1899,10 +1899,10 @@ test('Pricing provides standard vs API promo basis switch, clean single-row rate
   assert.ok(carbonRow && neonRow);
   const carbonText = ui.collectText(carbonRow);
   assert.equal(ui.find(carbonRow, 'agy-price-promo-tag'), null);
-  assert.equal(carbonText.includes('API 优惠至'), false);
+  assert.equal(carbonText.includes('API 優惠至'), false);
   assert.ok(carbonText.includes('$4'));
   assert.ok(carbonText.includes('$20'));
-  assert.equal(carbonText.includes('API 优惠 $2'), false);
+  assert.equal(carbonText.includes('API 優惠 $2'), false);
   assert.equal(ui.find(carbonRow, 'agy-price-alt'), null);
   assert.equal(ui.find(neonRow, 'agy-price-promo-tag'), null);
   for (const forbidden of ['\u00b7', '\u2022', '\u2027', '\u30fb']) {
@@ -1913,20 +1913,20 @@ test('Pricing provides standard vs API promo basis switch, clean single-row rate
   const ovStd = ui.renderOverview(sampleDash);
   assert.equal(ui.find(ovStd, 'agy-overview-cost-basis'), null);
   const costCard = ui.findAll(ovStd, n => n.props?.className === 'pt-card pt-metric' && ui.collectText(n).includes('费用'))[0];
-  assert.ok(ui.collectText(costCard).includes('单次均价'));
+  assert.ok(ui.collectText(costCard).includes('單次均價'));
   assert.equal(costCard.props['data-pt-tip'], undefined);
   const overviewCostHeader = ui.findAll(ovStd, n => n.type === 'th' && ui.collectText(n) === '费用')[0];
   assert.ok(overviewCostHeader);
   assert.equal(overviewCostHeader.props['data-pt-tip'], undefined);
   const reqStd = ui.renderEventTable(sampleDash, false);
   const costTh = ui.findAll(reqStd, n => n.type === 'th' && n.props?.className?.includes('pt-cost-th'))[0];
-  assert.ok(costTh?.props?.['data-pt-tip']?.includes('正式标准单价'));
+  assert.ok(costTh?.props?.['data-pt-tip']?.includes('正式標準單價'));
   let settingsTree = ui.renderSettings();
   ui.find(settingsTree, 'agy-settings-cat-features').props.onClick();
   settingsTree = ui.renderSettings();
   assert.ok(ui.find(settingsTree, 'agy-setting-row-pricingMode'));
   assert.equal(ui.find(settingsTree, 'agy-pricing-mode-select-standard')?.props?.selected, true);
-  assert.ok(ui.collectText(ui.find(settingsTree, 'agy-pricing-mode-select')).includes('正式标准价'));
+  assert.ok(ui.collectText(ui.find(settingsTree, 'agy-pricing-mode-select')).includes('正式標準價'));
 
   // 3. Switch to promo mode via segmented control: shows $2/$10/$0.1 single-row values and active expiry tag
   ui.find(priceTree, 'agy-pricing-mode-promo').props.onClick();
@@ -1938,7 +1938,7 @@ test('Pricing provides standard vs API promo basis switch, clean single-row rate
   const promoTag = ui.find(promoCarbonRow, 'agy-price-promo-tag');
   assert.equal(promoTag?.props?.['data-active'], 'true');
   const promoText = ui.collectText(promoCarbonRow);
-  assert.ok(promoText.includes('API 优惠至 2099-11-30'));
+  assert.ok(promoText.includes('API 優惠至 2099-11-30'));
   assert.ok(promoText.includes('$2'));
   assert.ok(promoText.includes('$10'));
   assert.equal(promoText.includes('正式 $4'), false);
@@ -2003,7 +2003,7 @@ test('Overview and EventTable do not hide remote SSH or unattributed requests be
   assert.ok(ui.collectText(verifiedOv).includes('2 成功'));
   const verifiedReq = ui.renderEventTable(verifiedRemoteDash, false);
   const remoteBadges = ui.findAll(verifiedReq, n => n.props?.['data-testid'] === 'agy-request-account').map(n => ui.collectText(n));
-  assert.deepEqual(remoteBadges, ['remote', '未归属']);
+  assert.deepEqual(remoteBadges, ['remote', '未歸屬']);
 });
 
 
@@ -2078,7 +2078,7 @@ test('SwitchConfirmModal clarifies cross-tab running turns and AccountSwitcher s
   const warn = ui.find(swTree, 'agy-switch-running-warning');
   assert.ok(warn);
   const warnText = ui.collectText(warn);
-  assert.ok(warnText.includes('当前或后台仍有会话正在执行'));
+  assert.ok(warnText.includes('目前或背景仍有會話正在執行'));
   for (const forbidden of ['\u00b7', '\u2022', '\u2027', '\u30fb']) {
     assert.equal(warnText.includes(forbidden), false);
   }
@@ -2091,7 +2091,7 @@ test('SwitchConfirmModal clarifies cross-tab running turns and AccountSwitcher s
   swTree = ui.renderSwitcher();
   const notice = ui.find(swTree, 'agy-popover-manual-restart');
   assert.ok(notice);
-  assert.ok(ui.collectText(notice).includes('手动重启 Antigravity'));
+  assert.ok(ui.collectText(notice).includes('手動重啟 Antigravity'));
 });
 
 test('AddAccountModal exposes copyable OAuth login link while sign-in is active and supports cancel (Issue #56)', async () => {
@@ -2345,7 +2345,7 @@ test('Sidebar badge, QuickPopover info dot, and About toggles reflect discovered
   assert.ok(qpDot);
   assert.equal(qpDot.props['data-tone'], 'info');
   assert.equal(ui.find(qpTree, 'agy-quick-alert-callout'), null);
-  assert.ok(ui.collectText(ui.find(qpTree, 'agy-quick-trigger-tooltip')).includes('发现新版本 v2.17.0'));
+  assert.ok(ui.collectText(ui.find(qpTree, 'agy-quick-trigger-tooltip')).includes('發現新版本 v2.17.0'));
 
   // 3. About pre-populates discovered release, install button, release notes, and update switches
   const aboutTree = ui.renderAbout();
@@ -2676,11 +2676,11 @@ test('Settings renders 5 category tabs, live cross-category search, nested subor
   assert.ok(catNav);
   assert.equal(catNav.props.role, 'tablist');
   const expectedCats = [
-    ['general', '常规与外观', 'agy-setting-row-language'],
-    ['beams', '动效与侧栏', 'agy-setting-row-composerWorkingBeam'],
-    ['features', '统计与增强', 'agy-setting-row-pricingMode'],
-    ['accounts', '账号与网络', 'agy-setting-row-multiAccount'],
-    ['system', '系统与维护', 'agy-setting-row-configTransfer']
+    ['general', '常規與外觀', 'agy-setting-row-language'],
+    ['beams', '動效與側欄', 'agy-setting-row-composerWorkingBeam'],
+    ['features', '統計與增強', 'agy-setting-row-pricingMode'],
+    ['accounts', '帳號與網路', 'agy-setting-row-multiAccount'],
+    ['system', '系統與維護', 'agy-setting-row-configTransfer']
   ];
   for (const [id, label] of expectedCats) {
     const tabBtn = ui.find(tree, `agy-settings-cat-${id}`);
@@ -2751,7 +2751,7 @@ test('Settings renders 5 category tabs, live cross-category search, nested subor
   tree = ui.renderSettings();
   const emptyCard = ui.find(tree, 'agy-settings-search-empty');
   assert.ok(emptyCard);
-  assert.ok(ui.collectText(emptyCard).includes('未找到匹配的设置项'));
+  assert.ok(ui.collectText(emptyCard).includes('未找到匹配的設定項'));
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(ui.collectText(emptyCard)), false);
   ui.find(tree, 'agy-settings-search-clear').props.onClick();
   tree = ui.renderSettings();
@@ -2825,11 +2825,11 @@ test('Token unit (compact/zh), silent live FX currency display (USD/CNY with 6.7
   const usdOv = usdUi.renderOverview(sampleDash);
   const usdOvText = usdUi.collectText(usdOv);
   assert.ok(usdOvText.includes('1.18B'));
-  assert.ok(usdOvText.includes('费用 (USD)'));
+  assert.ok(usdOvText.includes('費用 (USD)'));
   assert.ok(usdOvText.includes('$10.00'));
   const usdPrice = usdUi.renderPricing(sampleDash);
   const usdPriceText = usdUi.collectText(usdPrice);
-  assert.ok(usdPriceText.includes('每百万 Token 单价 (USD)'));
+  assert.ok(usdPriceText.includes('每百萬 Token 單價 (USD)'));
   assert.equal(usdUi.find(usdPrice, 'agy-price-cny-rate-note'), null);
   assert.ok(usdPriceText.includes('$4'));
   assert.ok(usdPriceText.includes('$20'));
@@ -2838,24 +2838,24 @@ test('Token unit (compact/zh), silent live FX currency display (USD/CNY with 6.7
   const cnyUi = createPanelHarness(null, { enabled: true, language: 'zh-CN', overviewRange: '24h', tokenUnit: 'zh', currency: 'CNY', multiAccount: false }, { fxRate: 7.5 });
   const cnyOv = cnyUi.renderOverview(sampleDash);
   const cnyOvText = cnyUi.collectText(cnyOv);
-  assert.ok(cnyOvText.includes('11.83亿'));
-  assert.ok(cnyOvText.includes('23.77万'));
+  assert.ok(cnyOvText.includes('11.83億'));
+  assert.ok(cnyOvText.includes('23.77萬'));
   assert.ok(cnyOvText.includes('8540'));
-  assert.ok(cnyOvText.includes('费用 (CNY)'));
+  assert.ok(cnyOvText.includes('費用 (CNY)'));
   assert.ok(cnyOvText.includes('¥75.00'));
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(cnyOvText), false);
 
   const cnyReqText = cnyUi.collectText(cnyUi.renderEventTable(sampleDash, false));
-  assert.ok(cnyReqText.includes('11.83亿'));
-  assert.ok(cnyReqText.includes('23.77万'));
+  assert.ok(cnyReqText.includes('11.83億'));
+  assert.ok(cnyReqText.includes('23.77萬'));
   assert.ok(cnyReqText.includes('8540'));
   assert.ok(cnyReqText.includes('¥75.00'));
 
   const cnyPrice = cnyUi.renderPricing(sampleDash);
   const cnyPriceText = cnyUi.collectText(cnyPrice);
-  assert.ok(cnyPriceText.includes('每百万 Token 单价 (CNY)'));
+  assert.ok(cnyPriceText.includes('每百萬 Token 單價 (CNY)'));
   assert.equal(cnyUi.find(cnyPrice, 'agy-price-cny-rate-note'), null);
-  assert.equal(cnyPriceText.includes('参考汇率'), false);
+  assert.equal(cnyPriceText.includes('參考匯率'), false);
   assert.ok(cnyPriceText.includes('¥30.00'));
   assert.ok(cnyPriceText.includes('¥150.00'));
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(cnyPriceText), false);
@@ -2903,16 +2903,16 @@ test('Token unit (compact/zh), silent live FX currency display (USD/CNY with 6.7
   tree = setUi.renderSettings();
   assert.equal(setUi.find(tree, 'agy-setting-row-cnyRate'), null);
   assert.equal(setUi.find(tree, 'agy-cny-rate-input'), null);
-  assert.equal(setUi.collectText(tree).includes('参考汇率'), false);
+  assert.equal(setUi.collectText(tree).includes('參考匯率'), false);
 
   // 5. Multi-currency rendering: zero-decimal JPY & VND (no .00 clutter) + 2-decimal THB & EUR
   const jpyUi = createPanelHarness(null, { enabled: true, language: 'zh-CN', overviewRange: '24h', tokenUnit: 'compact', currency: 'JPY', multiAccount: false }, { fxRates: { JPY: 155 } });
   const jpyOvText = jpyUi.collectText(jpyUi.renderOverview(sampleDash));
-  assert.ok(jpyOvText.includes('费用 (JPY)'));
+  assert.ok(jpyOvText.includes('費用 (JPY)'));
   assert.ok(jpyOvText.includes('¥1,550'));
   assert.equal(jpyOvText.includes('¥1,550.00'), false);
   const jpyPriceText = jpyUi.collectText(jpyUi.renderPricing(sampleDash));
-  assert.ok(jpyPriceText.includes('每百万 Token 单价 (JPY)'));
+  assert.ok(jpyPriceText.includes('每百萬 Token 單價 (JPY)'));
   assert.ok(jpyPriceText.includes('¥620'));
   assert.ok(jpyPriceText.includes('¥3,100'));
 
@@ -2968,7 +2968,7 @@ test('Issues #115/#116: Settings places halo tone, indicator tone/compact, compo
   }, { onChange: p => changes.push(p) });
 
   let tree = ui.renderSettings();
-  assert.equal(ui.collectText(ui.find(tree, 'agy-settings-cat-beams')).trim(), '动效与侧栏');
+  assert.equal(ui.collectText(ui.find(tree, 'agy-settings-cat-beams')).trim(), '動效與側欄');
   ui.find(tree, 'agy-settings-cat-beams').props.onClick();
   tree = ui.renderSettings();
   const haloDrawer = ui.find(tree, 'agy-setting-row-composerQuotaHaloWindow');
@@ -3040,12 +3040,12 @@ test('Issues #115/#116: Settings places halo tone, indicator tone/compact, compo
   tree = ui.renderSettings();
   for (const [query, expectedTestId] of [
     ['codex', 'agy-setting-row-composerIndicatorTone'],
-    ['静谧', 'agy-setting-row-composerIndicatorTone'],
+    ['靜謐', 'agy-setting-row-composerIndicatorTone'],
     ['monochrome', 'agy-setting-row-composerQuotaHaloTone'],
-    ['图标', 'agy-setting-composerIndicatorCompact'],
+    ['圖標', 'agy-setting-composerIndicatorCompact'],
     ['composer quota', 'agy-setting-row-composerQuota'],
     ['quota window', 'agy-setting-row-composerQuotaWindow'],
-    ['额度周期', 'agy-setting-row-composerQuotaWindow'],
+    ['額度週期', 'agy-setting-row-composerQuotaWindow'],
     ['流光速度', 'agy-setting-row-composerWorkingBeam'],
     ['speed', 'agy-setting-row-sidebarRunningBeam']
   ]) {
@@ -3107,7 +3107,7 @@ test('Advanced tab, inline (Beta) tags, uniform Select dropdowns, Custom Provide
 
   // 1. 6th category renamed to 高级功能 / 進階功能 / Advanced; sidebar beam style uses Select dropdown
   let tree = ui.renderSettings();
-  assert.equal(ui.collectText(ui.find(tree, 'agy-settings-cat-beta')).trim(), '高级功能');
+  assert.equal(ui.collectText(ui.find(tree, 'agy-settings-cat-beta')).trim(), '進階功能');
   const twAdvUi = createPanelHarness(null, { enabled: true, language: 'zh-TW' });
   assert.equal(twAdvUi.collectText(twAdvUi.find(twAdvUi.renderSettings(), 'agy-settings-cat-beta')).trim(), '進階功能');
   const enAdvUi = createPanelHarness(null, { enabled: true, language: 'en' });
@@ -3133,7 +3133,7 @@ test('Advanced tab, inline (Beta) tags, uniform Select dropdowns, Custom Provide
   assert.ok(thinkRow && predictRow);
   assert.equal(ui.collectText(ui.find(thinkRow, 'agy-inline-beta-tag')).trim(), '(Beta)');
   assert.equal(ui.collectText(ui.find(predictRow, 'agy-inline-beta-tag')).trim(), '(Beta)');
-  assert.equal(predictRow.props.description, '默认关闭。空闲且输入框为空时在行内显示续写建议，按 Tab 采纳；需在下方配置自定义 AI 模型。');
+  assert.equal(predictRow.props.description, '預設關閉。空閒且輸入框為空時在行內顯示續寫建議，按 Tab 採納；需在下方配置自訂 AI 模型。');
 
   // Verify English copy for composer intent prediction too
   enAdvUi.find(enSettings0, 'agy-settings-cat-beta').props.onClick();
@@ -3232,7 +3232,7 @@ test('Advanced tab, inline (Beta) tags, uniform Select dropdowns, Custom Provide
   assert.ok(provRowText.includes('My Relay'));
   assert.ok(provRowText.includes('OpenAI Responses'));
   assert.ok(provRowText.includes('relay.example.com'));
-  assert.ok(provRowText.includes('2 个模型'));
+  assert.ok(provRowText.includes('2 個模型'));
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(provRowText), false);
 
   // 5. Edit existing provider pre-fills API key and reveals it on eye toggle
@@ -3269,7 +3269,7 @@ test('Advanced tab, inline (Beta) tags, uniform Select dropdowns, Custom Provide
   ui.setOptions({ betaThinkingEngine: 'ai', betaComposerPredict: true, betaPromptEnhance: true });
   tree = ui.renderSettings();
   for (const slot of ['translate', 'predict', 'enhance']) {
-    assert.match(ui.collectText(ui.find(tree, `agy-model-assign-trigger-${slot}`)), /跟随默认模型.*gpt-4o-mini/);
+    assert.match(ui.collectText(ui.find(tree, `agy-model-assign-trigger-${slot}`)), /跟隨預設模型.*gpt-4o-mini/);
   }
   ui.find(tree, 'agy-model-assign-trigger-translate').props.onClick();
   tree = ui.renderSettings();
@@ -3289,7 +3289,7 @@ test('Advanced tab, inline (Beta) tags, uniform Select dropdowns, Custom Provide
   ui.find(tree, 'agy-model-assign-follow-translate').props.onClick();
   tree = ui.renderSettings();
   assert.equal(changes.at(-1).betaAiTranslateModel, '');
-  assert.match(ui.collectText(ui.find(tree, 'agy-model-assign-trigger-translate')), /跟随默认模型.*gpt-4o-mini/);
+  assert.match(ui.collectText(ui.find(tree, 'agy-model-assign-trigger-translate')), /跟隨預設模型.*gpt-4o-mini/);
   const shell = ui.findAll(tree, n => n.props?.['data-agy-powertools-root'] === 'unified-model-picker')[0];
   let stopped = false;
   shell.props.onKeyDown({ key: 'Escape', preventDefault() {}, stopPropagation() { stopped = true; } });
@@ -3429,7 +3429,7 @@ test('v2.17.2 UI: Progress supports failed/skipped & stops spinning when idle, N
     {
       lang: 'zh-CN',
       state: { circuitOpen: true },
-      expected: '自动代理重启已暂停（连续失败已触发熔断），请检查代理后点击下方重启按钮恢复。'
+      expected: '自動代理重啟已暫停（連續失敗已觸發熔斷），請檢查代理後點擊下方重啟按鈕恢復。'
     },
     {
       lang: 'en',
@@ -3439,7 +3439,7 @@ test('v2.17.2 UI: Progress supports failed/skipped & stops spinning when idle, N
     {
       lang: 'zh-CN',
       state: { blocked: true },
-      expected: '重启触发被系统或安全软件拦截，请手动重启 Antigravity 以应用代理设置。'
+      expected: '重啟觸發被系統或安全軟體攔截，請手動重啟 Antigravity 以應用代理設定。'
     },
     {
       lang: 'en',
@@ -3494,8 +3494,8 @@ test('v2.17.2 UI: Progress supports failed/skipped & stops spinning when idle, N
   const actSwitch = autoUi.find(betaTree, 'agy-setting-betaActivityTranslate');
   assert.ok(actRow && actSwitch, 'betaActivityTranslate must be visible in Translation group');
   const actTextZh = `${autoUi.collectText(actRow.props.label)} ${actRow.props.description || ''}`;
-  assert.ok(actTextZh.includes('同步翻译步骤与命令摘要'));
-  assert.ok(actTextZh.includes('默认关闭。自动翻译任务步骤、阶段状态与命令摘要，悬停可对照原文；独立于思维过程翻译开关，共享翻译引擎与目标语言。'));
+  assert.ok(actTextZh.includes('同步翻譯步驟與命令摘要'));
+  assert.ok(actTextZh.includes('預設關閉。自動翻譯任務步驟、階段狀態與命令摘要，懸停可對照原文；獨立於思維過程翻譯開關，共享翻譯引擎與目標語言。'));
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(actTextZh), false);
   actSwitch.props.onCheckedChange(true);
   assert.deepEqual({ ...changes.at(-1) }, { betaActivityTranslate: true });
@@ -3674,12 +3674,12 @@ test('Issues #151/#153 & #161: About localizes RATE_LIMITED errors for non-ZH UI
   const zhBadge = zhUi.find(zhTable, 'agy-request-compaction-badge');
   assert.ok(zhBadge);
   assert.equal(zhBadge.props.className, 'pt-compaction-tag');
-  assert.equal(zhUi.collectText(zhBadge).trim(), '压缩');
-  assert.equal(zhBadge.props['data-pt-tip'], '上下文压缩');
-  const zhSpeedCell = zhUi.findAll(zhTable, n => n.type === 'td' && String(n.props?.['data-pt-tip'] || '').includes('压缩总耗时'))[0];
+  assert.equal(zhUi.collectText(zhBadge).trim(), '壓縮');
+  assert.equal(zhBadge.props['data-pt-tip'], '上下文壓縮');
+  const zhSpeedCell = zhUi.findAll(zhTable, n => n.type === 'td' && String(n.props?.['data-pt-tip'] || '').includes('壓縮總耗時'))[0];
   assert.ok(zhSpeedCell);
-  assert.ok(zhSpeedCell.props['data-pt-tip'].includes('压缩总吞吐（含预填充）：38.4 tok/s'));
-  assert.ok(zhSpeedCell.props['data-pt-tip'].includes('压缩总耗时：4.2s'));
+  assert.ok(zhSpeedCell.props['data-pt-tip'].includes('壓縮總吞吐（含預填充）：38.4 tok/s'));
+  assert.ok(zhSpeedCell.props['data-pt-tip'].includes('壓縮總耗時：4.2s'));
   assert.ok(zhUi.collectText(zhSpeedCell).includes('4.2s'));
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(zhUi.collectText(zhTable)), false);
 
@@ -3731,14 +3731,14 @@ test('PR #155 NetworkProxySection auto-detect fills verified candidates, clears 
   const detectBtn = detectUi.find(tree, 'agy-proxy-detect');
   assert.ok(detectBtn, 'Expected agy-proxy-detect button');
   assert.equal(detectBtn.props.disabled, false);
-  assert.ok(detectUi.collectText(detectBtn).includes('自动检测'));
+  assert.ok(detectUi.collectText(detectBtn).includes('自動檢測'));
 
   // Clicking starts detection: button becomes disabled with spinning progress icon
   detectBtn.props.onClick();
   tree = detectUi.renderSettings();
   const busyBtn = detectUi.find(tree, 'agy-proxy-detect');
   assert.equal(busyBtn.props.disabled, true);
-  assert.ok(detectUi.collectText(busyBtn).includes('检测中…'));
+  assert.ok(detectUi.collectText(busyBtn).includes('檢測中…'));
   const spinIcon = detectUi.findAll(busyBtn, n => n.type === 'icon')[0];
   assert.equal(spinIcon?.props?.className, 'animate-spin');
 
@@ -3762,17 +3762,17 @@ test('PR #155 NetworkProxySection auto-detect fills verified candidates, clears 
   assert.equal(detectUi.find(tree, 'agy-proxy-port-input').props.value, '10808');
   const fbVerified = detectUi.find(tree, 'agy-proxy-feedback');
   assert.equal(fbVerified.props['data-tone'], 'ok');
-  assert.ok(detectUi.collectText(fbVerified).includes('已填入已验证代理'));
+  assert.ok(detectUi.collectText(fbVerified).includes('已填入已驗證代理'));
 
   // Candidate pills render all 3 with source labels & latency/auth tags, zero middle dots
   const candPills = detectUi.findAll(tree, n => n.props?.['data-testid'] === 'agy-proxy-detect-candidate');
   assert.equal(candPills.length, 3);
-  assert.ok(detectUi.collectText(candPills[0]).includes('系统代理'));
+  assert.ok(detectUi.collectText(candPills[0]).includes('系統代理'));
   assert.ok(detectUi.collectText(candPills[0]).includes('38ms'));
-  assert.ok(detectUi.collectText(candPills[1]).includes('环境变量'));
+  assert.ok(detectUi.collectText(candPills[1]).includes('環境變數'));
   assert.ok(detectUi.collectText(candPills[1]).includes('55ms'));
-  assert.ok(detectUi.collectText(candPills[2]).includes('本地端口'));
-  assert.ok(detectUi.collectText(candPills[2]).includes('需鉴权'));
+  assert.ok(detectUi.collectText(candPills[2]).includes('本機連接埠'));
+  assert.ok(detectUi.collectText(candPills[2]).includes('需鑑權'));
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(detectUi.collectText(tree)), false);
 
   // Saving the different host:port candidate MUST NOT carry over alice:supersecret@!
@@ -3825,7 +3825,7 @@ test('PR #155 NetworkProxySection auto-detect fills verified candidates, clears 
   const authFb = samePortUi.find(spTree, 'agy-proxy-feedback');
   assert.equal(authFb.props['data-tone'], 'warning');
   assert.notEqual(authFb.props['data-tone'], 'ok');
-  assert.ok(samePortUi.collectText(authFb).includes('鉴权'));
+  assert.ok(samePortUi.collectText(authFb).includes('鑑權'));
   samePortUi.find(spTree, 'agy-proxy-save-btn').props.onClick();
   await new Promise(r => setImmediate(r));
   assert.equal(samePortChanges.at(-1).proxyUrl, 'http://127.0.0.1:7890');
@@ -3871,7 +3871,7 @@ test('PR #155 NetworkProxySection auto-detect fills verified candidates, clears 
   await new Promise(r => setImmediate(r));
   await new Promise(r => setImmediate(r));
   emptyTree = emptyUi.renderSettings();
-  assert.ok(emptyUi.collectText(emptyUi.find(emptyTree, 'agy-proxy-feedback')).includes('未检测到可用本地代理'));
+  assert.ok(emptyUi.collectText(emptyUi.find(emptyTree, 'agy-proxy-feedback')).includes('未檢測到可用本機代理'));
   assert.equal(emptyUi.find(emptyTree, 'agy-proxy-detect-candidates'), null);
 });
 
@@ -3891,7 +3891,7 @@ test('Issue #135 Settings renders pasteCollapse toggle and subordinate threshold
   assert.ok(row && toggleSwitch, 'Expected agy-setting-row-pasteCollapse in features tab');
   assert.equal(toggleSwitch.props.checked, false);
   const rowText = `${ui.collectText(row)} ${row.props.description || ''}`;
-  assert.ok(rowText.includes('粘贴长文本自动转为附件'));
+  assert.ok(rowText.includes('貼上長文本自動轉為附件'));
   assert.ok(rowText.includes('.txt'));
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(rowText), false);
   // Threshold drawer is hidden while OFF
@@ -4173,7 +4173,7 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   // 2. Minimal 3-control Subagents (Powertools) Settings section
   const subRow = ui.find(tree, 'agy-setting-row-externalSubagents');
   assert.ok(subRow, 'Main externalSubagents toggle row must exist');
-  assert.ok(ui.collectText(subRow).includes('子智能体 (Powertools)'));
+  assert.ok(ui.collectText(subRow).includes('子智能體 (Powertools)'));
   assert.equal(ui.collectText(ui.find(subRow, 'agy-inline-beta-tag')).trim(), '(Beta)');
   assert.equal(ui.find(tree, 'agy-setting-row-externalSubagentsOptions'), null, 'Drawer hidden when externalSubagents is false');
 
@@ -4217,7 +4217,7 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   const permTrigger = ui.find(permRow, 'agy-setting-externalPermission');
   assert.ok(permTrigger);
   assert.equal(ui.findAll(permTrigger, n => n.type === 'icon')[0].props.name, 'visibility');
-  assert.ok(ui.collectText(permTrigger).includes('只读'));
+  assert.ok(ui.collectText(permTrigger).includes('唯讀'));
   assert.equal(permTrigger.props['aria-expanded'], false, 'Permission popover starts closed');
   permTrigger.props.onClick();
   tree = ui.renderSettings();
@@ -4225,11 +4225,11 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   const permPop = ui.find(tree, 'agy-external-permission-popover');
   assert.ok(permPop, 'Permission popover opens on trigger click');
   assert.ok(String(permPop.props.className || '').includes('pt-popover-card'));
-  assert.ok(ui.collectText(permPop).includes('工作区权限'));
+  assert.ok(ui.collectText(permPop).includes('工作區權限'));
   for (const [val, ico, title, sub] of [
-    ['read-only', 'visibility', '只读', '仅读取、搜索与审查，不修改文件。'],
-    ['workspace-write', 'edit', '编辑代码', '允许在工作区内读写文件，不运行命令。'],
-    ['workspace-exec', 'shield', '编辑与命令', '允许修改工作区代码并运行终端命令。']
+    ['read-only', 'visibility', '唯讀', '僅讀取、搜尋與審查，不修改檔案。'],
+    ['workspace-write', 'edit', '編輯程式碼', '允許在工作區內讀寫檔案，不執行命令。'],
+    ['workspace-exec', 'shield', '編輯與命令', '允許修改工作區程式碼並執行終端機命令。']
   ]) {
     const opt = ui.find(permPop, `agy-setting-externalPermission-${val}`);
     assert.ok(opt, `Permission option ${val} must render`);
@@ -4247,14 +4247,14 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   tree = ui.renderSettings();
   const updatedTrigger = ui.find(tree, 'agy-setting-externalPermission');
   assert.equal(ui.findAll(updatedTrigger, n => n.type === 'icon')[0].props.name, 'shield');
-  assert.ok(ui.collectText(updatedTrigger).includes('编辑与命令'));
+  assert.ok(ui.collectText(updatedTrigger).includes('編輯與命令'));
   assert.equal(ui.find(tree, 'agy-setting-externalPermission-warning'), null);
   updatedTrigger.props.onClick();
   tree = ui.renderSettings();
   ui.find(tree, 'agy-setting-externalPermission-full-access').props.onClick();
   assert.deepEqual({ ...changes.at(-1) }, { externalPermission: 'full-access' });
   tree = ui.renderSettings();
-  assert.match(ui.collectText(ui.find(tree, 'agy-setting-externalPermission-warning')), /明确请求.*关闭沙箱/);
+  assert.match(ui.collectText(ui.find(tree, 'agy-setting-externalPermission-warning')), /明確請求.*關閉沙箱/);
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(ui.collectText(tree)), false);
 
   // 3. Native-style 32px OverviewExternalWorkers list
@@ -4269,7 +4269,7 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   flushEffects();
   assert.ok(ovTree);
   assert.equal(ovTree.props['data-testid'], 'agy-external-overview-panel');
-  assert.ok(ui.collectText(ovTree).includes('子智能体 (Powertools)'));
+  assert.ok(ui.collectText(ovTree).includes('子智能體 (Powertools)'));
   assert.ok(intervals.some(i => i.ms === 2000), 'Polls every 2000ms while any subagent is running');
 
   // Shows first 6 rows + "显示其余 2 个子智能体" overflow button (8 total = 1 active + 7 recent)
@@ -4277,7 +4277,7 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   assert.equal(initialRows.length, 6);
   const moreBtn = ui.find(ovTree, 'agy-external-overview-more');
   assert.ok(moreBtn);
-  assert.equal(ui.collectText(moreBtn).trim(), '显示其余 2 个子智能体');
+  assert.equal(ui.collectText(moreBtn).trim(), '顯示其餘 2 個子智能體');
 
   // Verify icons & pill badges on rows
   const activeRow = ui.find(ovTree, 'agy-external-worker-row-sub_active');
@@ -4301,7 +4301,7 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   moreBtn.props.onClick();
   ovTree = ui.renderOverviewExternalWorkers();
   assert.equal(ui.findAll(ovTree, n => n.props?.className === 'pt-ext-ov-row').length, 8);
-  assert.equal(ui.collectText(ui.find(ovTree, 'agy-external-overview-more')).trim(), '收起子智能体');
+  assert.equal(ui.collectText(ui.find(ovTree, 'agy-external-overview-more')).trim(), '收起子智能體');
 
   // Clicking a row opens the full-screen SubagentWorkspaceView via openExternalSubagent
   doneRow.props.onClick();
@@ -4311,7 +4311,7 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   // 4. Full-Screen SubagentWorkspaceView via Page() & direct interactions
   // Regular Page nav keeps ONLY the 6 standard tabs even when externalSubagents === true (no redundant 7th subagents tab)
   let pageTree = ui.renderPage();
-  assert.equal(ui.find(pageTree, 'agy-tab-subagents'), null, 'Page nav must NOT render redundant 子智能体 tab even when externalSubagents is enabled');
+  assert.equal(ui.find(pageTree, 'agy-tab-subagents'), null, 'Page nav must NOT render redundant 子智能體 tab even when externalSubagents is enabled');
   const navEl = ui.find(pageTree, 'agy-page-tabs');
   assert.ok(navEl && navEl.props.className.includes('agy-pill'), 'Page tabs nav keeps agy-pill capsule class');
   assert.deepEqual(
@@ -4333,11 +4333,11 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   assert.equal(ui.find(wsHeader, 'agy-subws-perm'), null, 'Permission pill must not clutter top header');
   assert.equal(ui.find(wsHeader, 'agy-subws-clear'), null, 'Clear completed moved into right sidebar header');
   assert.equal(ui.collectText(ui.find(wsTree, 'agy-ext-subagent-composer-model')).trim(), 'claude-sonnet-4.5');
-  assert.equal(ui.collectText(ui.find(wsTree, 'agy-subws-perm')).trim(), '编辑代码');
+  assert.equal(ui.collectText(ui.find(wsTree, 'agy-subws-perm')).trim(), '編輯程式碼');
 
   // Timeline: summary row, prompt, collapsible thinking, collapsible tool calls, safe markdown, expandable changed files card
   const summaryText = ui.collectText(ui.find(wsTree, 'agy-subws-summary'));
-  assert.ok(summaryText.includes('用时 35s'));
+  assert.ok(summaryText.includes('用時 35s'));
   assert.ok(summaryText.includes('2 步'));
   assert.ok(summaryText.includes('12.4K tok'));
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(summaryText), false);
@@ -4350,7 +4350,7 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   assert.equal(ui.find(wsTree, 'agy-subws-tool-group-list-0-tg-0'), null, 'Completed tool group starts auto-collapsed like main conversation');
   const groupToggle = ui.find(wsTree, 'agy-subws-tool-group-toggle-0-tg-0');
   assert.ok(groupToggle, 'Completed tool steps are grouped into a single native collapsible');
-  assert.ok(ui.collectText(groupToggle).includes('探索文件，编辑文件'), `Unexpected group summary: ${ui.collectText(groupToggle)}`);
+  assert.ok(ui.collectText(groupToggle).includes('探索檔案，編輯檔案'), `Unexpected group summary: ${ui.collectText(groupToggle)}`);
   groupToggle.props.onClick();
   wsTree = ui.renderPage();
 
@@ -4373,7 +4373,7 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   // Changed files card ("2 个文件已更改 +28 -10") expands to list touched files
   const filesCard = ui.find(wsTree, 'agy-subws-files-0');
   const filesToggleText = ui.collectText(ui.find(filesCard, 'agy-subws-files-toggle-0'));
-  assert.ok(filesToggleText.includes('2 个文件已更改'));
+  assert.ok(filesToggleText.includes('2 個檔案已更改'));
   assert.ok(filesToggleText.includes('+28'));
   assert.ok(filesToggleText.includes('-10'));
   assert.equal(ui.find(wsTree, 'agy-subws-files-list-0'), null);
@@ -4427,7 +4427,7 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
 
   // Fullscreen toggle button shows 停靠侧栏 and returns to regular Page tabs when dockExternalSubagent is absent
   const toggleBtnFs = ui.find(wsTree, 'agy-ext-subagent-toggle-fullscreen');
-  assert.ok(ui.collectText(toggleBtnFs).includes('停靠侧栏'));
+  assert.ok(ui.collectText(toggleBtnFs).includes('停靠側邊欄'));
   toggleBtnFs.props.onClick();
   wsTree = ui.renderPage();
   assert.ok(ui.find(wsTree, 'agy-management-page'), 'Dock/exit fallback returns to regular Powertools tabs when no dockExternalSubagent hook exists');
@@ -4713,16 +4713,16 @@ test('Powertools Subagents Context Ring, Context/Speed popovers, Codex terminal 
   // Codex terminal resume copy icon button in composer copies exact command & flips aria-label/icon to 已复制 for 2s
   const copyResumeBtn = ui.find(wsTree, 'agy-ext-subagent-copy-resume');
   assert.ok(copyResumeBtn, 'Codex session must show Copy resume command button in bottom composer');
-  assert.equal(copyResumeBtn.props['aria-label'], '复制终端接管命令');
+  assert.equal(copyResumeBtn.props['aria-label'], '複製終端機接管命令');
   copyResumeBtn.props.onClick();
   await new Promise(r => setImmediate(r));
   assert.deepEqual(clipboardWrites, ['"codex" resume 01a2b3c4-5678-90ab-cdef']);
   wsTree = ui.renderSubagentWorkspace({ initialSessionId: 'sub_codex_1' });
-  assert.equal(ui.find(wsTree, 'agy-ext-subagent-copy-resume').props['aria-label'], '已复制');
+  assert.equal(ui.find(wsTree, 'agy-ext-subagent-copy-resume').props['aria-label'], '已複製');
   assert.equal(timers.at(-1)?.ms, 2000);
   timers.at(-1).fn();
   wsTree = ui.renderSubagentWorkspace({ initialSessionId: 'sub_codex_1' });
-  assert.equal(ui.find(wsTree, 'agy-ext-subagent-copy-resume').props['aria-label'], '复制终端接管命令');
+  assert.equal(ui.find(wsTree, 'agy-ext-subagent-copy-resume').props['aria-label'], '複製終端機接管命令');
 
   // Bottom composer Context Ring trigger & clickable Context popover
   const ctxTrigger = ui.find(wsTree, 'agy-ext-subagent-ctx-trigger');
@@ -4735,15 +4735,15 @@ test('Powertools Subagents Context Ring, Context/Speed popovers, Codex terminal 
   const ctxPopover = ui.find(wsTree, 'agy-ext-subagent-ctx-popover');
   assert.ok(ctxPopover, 'Clicking context ring opens Context popover');
   const ctxPopText = ui.collectText(ctxPopover);
-  assert.ok(ctxPopText.includes('上下文窗口'));
+  assert.ok(ctxPopText.includes('上下文視窗'));
   assert.ok(ctxPopText.includes('已使用 23.3%'));
-  assert.ok(ctxPopText.includes('剩余空间'));
-  assert.ok(ctxPopText.includes('缓存复用上下文'));
-  assert.ok(ctxPopText.includes('本步新增输入'));
+  assert.ok(ctxPopText.includes('剩餘空間'));
+  assert.ok(ctxPopText.includes('快取複用上下文'));
+  assert.ok(ctxPopText.includes('本步新增輸入'));
   assert.ok(ctxPopText.includes('79.8%'));
-  assert.ok(ctxPopText.includes('累计输入'));
-  assert.ok(ctxPopText.includes('累计输出'));
-  assert.ok(ctxPopText.includes('累计 Token'));
+  assert.ok(ctxPopText.includes('累計輸入'));
+  assert.ok(ctxPopText.includes('累計輸出'));
+  assert.ok(ctxPopText.includes('累計 Token'));
   assert.ok(ui.find(ctxPopover, 'agy-ext-subagent-cache-bar'));
 
   // Bottom composer Speed trigger & clickable Speed popover (closes context popover)
@@ -4759,12 +4759,12 @@ test('Powertools Subagents Context Ring, Context/Speed popovers, Codex terminal 
   const speedPopText = ui.collectText(speedPopover);
   assert.ok(speedPopText.includes('生成速度'));
   assert.ok(speedPopText.includes('139.5 tok/s'));
-  assert.ok(speedPopText.includes('总用时'));
+  assert.ok(speedPopText.includes('總用時'));
   assert.ok(speedPopText.includes('42s'));
-  assert.ok(speedPopText.includes('轮次 / 步数'));
+  assert.ok(speedPopText.includes('輪次 / 步數'));
   assert.ok(speedPopText.includes('1 / 1'));
-  assert.ok(speedPopText.includes('缓存命中'));
-  assert.ok(speedPopText.includes('累计 Token'));
+  assert.ok(speedPopText.includes('快取命中'));
+  assert.ok(speedPopText.includes('累計 Token'));
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(ui.collectText(wsTree)), false);
 
   // Switching to API session hides Copy resume command button & shows API backend tag
@@ -4852,7 +4852,7 @@ test('Powertools Subagents Context Ring, Context/Speed popovers, Codex terminal 
   picker = ui.find(drawer, 'agy-external-target-picker');
   assert.ok(picker, 'Picker stays open after selecting model so user can adjust Thinking Level');
   let effortPane = ui.find(picker, 'agy-external-effort-pane');
-  assert.ok(ui.collectText(effortPane).includes('思考级别'));
+  assert.ok(ui.collectText(effortPane).includes('思考級別'));
   assert.ok(ui.collectText(ui.find(effortPane, 'agy-external-effort-model')).includes('cpa/GPT-6.2-Astra'));
   assert.ok(ui.find(effortPane, 'agy-setting-externalWorkerEffort-default'));
   assert.ok(ui.collectText(ui.find(effortPane, 'agy-setting-externalWorkerEffort-default')).includes('high'));
@@ -5036,10 +5036,10 @@ test('ExternalSubagentsSection shows Codex service tier selector beneath 3-colum
   assert.equal(ui.find(drawer, 'agy-setting-row-externalCodexServiceTier'), null, 'No separate speed tier row outside model picker');
   const tierPane = ui.find(effortPane, 'agy-external-service-tier-pane');
   assert.ok(tierPane, 'Speed tier section appears inside the right column for Codex models with tiers');
-  assert.ok(ui.collectText(tierPane).includes('速度档位'));
+  assert.ok(ui.collectText(tierPane).includes('速度檔位'));
   const defaultTierPill = ui.find(tierPane, 'agy-setting-externalCodexServiceTier-default');
   assert.ok(defaultTierPill);
-  assert.equal(defaultTierPill.props['data-pt-tip'], '跟随配置 (Fast)');
+  assert.equal(defaultTierPill.props['data-pt-tip'], '跟隨配置 (Fast)');
   const fastPill = ui.find(tierPane, 'agy-setting-externalCodexServiceTier-priority');
   const ultrafastPill = ui.find(tierPane, 'agy-setting-externalCodexServiceTier-ultrafast');
   assert.ok(fastPill);
@@ -5322,7 +5322,7 @@ test('Docked Subagent Pane, Native Markdown/ErrorBoundary fallback, Native k0 Co
   assert.equal(ui.find(dockedHeader, 'agy-subws-perm'), null, 'Header removes perm pill');
   assert.equal(ui.collectText(ui.find(dockedTree, 'agy-ext-subagent-composer-model')).trim(), 'cpa/gpt-6.2-astra');
   assert.equal(ui.collectText(ui.find(dockedTree, 'agy-subws-effort')).trim(), 'xhigh');
-  assert.equal(ui.collectText(ui.find(dockedTree, 'agy-subws-perm')).trim(), '编辑与命令');
+  assert.equal(ui.collectText(ui.find(dockedTree, 'agy-subws-perm')).trim(), '編輯與命令');
 
   // Compact permission popover inside composer updates permission cleanly
   ui.find(dockedTree, 'agy-subws-perm').props.onClick();
@@ -5363,7 +5363,7 @@ test('Docked Subagent Pane, Native Markdown/ErrorBoundary fallback, Native k0 Co
   // Expand full view (完整视图) & Close buttons (and close hidden when nativeTab === true)
   const toggleBtn = ui.find(dockedTree, 'agy-ext-subagent-toggle-fullscreen');
   assert.equal(ui.findAll(toggleBtn, n => n.type === 'icon')[0].props.name, 'open_in_full');
-  assert.ok(ui.collectText(toggleBtn).includes('完整视图'));
+  assert.ok(ui.collectText(toggleBtn).includes('完整檢視'));
   toggleBtn.props.onClick();
   assert.deepEqual(expandedIds, ['sub_dock_b']);
 
@@ -5444,7 +5444,7 @@ test('Overview renders ProjectUsage with donut chart (distributionProjects), usa
 
   // Verify row tooltips contain zero middle dots
   const tips = ui.findAll(tree, n => typeof n.props?.['data-pt-tip'] === 'string').map(n => n.props['data-pt-tip']);
-  assert.ok(tips.some(tip => tip.includes('会话:') && tip.includes('/')), 'Project row tooltip uses clean / separator');
+  assert.ok(tips.some(tip => tip.includes('會話:') && tip.includes('/')), 'Project row tooltip uses clean / separator');
   for (const tip of tips) {
     assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(tip), false, `Forbidden middle dot in tooltip: ${tip}`);
   }
@@ -5521,7 +5521,7 @@ test('Issues #173 & #174 + PR #162: >3 account popover flex-shrink:0, opt-in bea
   );
   assert.deepEqual(
     topNav.children.map(btn => tabUi.collectText(btn).trim()),
-    ['概览', '请求事件', '错误事件', '账号与额度', '价格', '设置']
+    ['概览', '请求事件', '错误事件', '帳號與額度', '价格', '设置']
   );
   assert.equal(tabUi.find(tabPageTree, 'agy-tab-subagents'), null);
   for (const btn of topNav.children) {
@@ -6140,8 +6140,8 @@ test('SubagentWorkspaceView merges consecutive silent tool steps into native k0 
   const doneFullText = ui.collectText(tree);
   const doneGroup = k0Records.find(r => r.dataTestId === 'agy-subws-tool-group-toggle-0-tg-0');
   assert.equal(doneGroup.isActive, false, 'Completed tool group flips isActive to false for native auto-collapse');
-  assert.ok(doneFullText.includes('探索文件，运行命令，编辑文件'), `Expected combined label, got: ${doneFullText}`);
-  assert.ok(doneFullText.includes('1 项失败'), `Expected failure badge on collapsed group, got: ${doneFullText}`);
+  assert.ok(doneFullText.includes('探索檔案，執行命令，編輯檔案'), `Expected combined label, got: ${doneFullText}`);
+  assert.ok(doneFullText.includes('1 項失敗'), `Expected failure badge on collapsed group, got: ${doneFullText}`);
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(doneFullText), false);
 });
 
@@ -6181,7 +6181,7 @@ test('Subagent drawer keeps its in-flight detail across a status flip and restor
     return tree;
   };
   let tree = render();
-  assert.equal(ui.collectText(ui.find(tree, 'agy-subws-loading')), '正在加载对话记录…');
+  assert.equal(ui.collectText(ui.find(tree, 'agy-subws-loading')), '正在載入對話記錄…');
   assert.deepEqual(requests.map(req => req.sid), [a.sessionId]);
   assert.deepEqual([...intervals].map(timer => timer.delay), [8000]);
 
@@ -6243,7 +6243,7 @@ test('Subagent drawer shows loading on the first frame for a known session witho
   });
   const tree = ui.renderSubagentWorkspace({ initialSessionId: 'sub_pending' });
   assert.equal(ui.find(tree, 'agy-subws-empty'), null);
-  assert.equal(ui.collectText(ui.find(tree, 'agy-subws-loading')), '正在加载对话记录…');
+  assert.equal(ui.collectText(ui.find(tree, 'agy-subws-loading')), '正在載入對話記錄…');
 
   ui.unmountComponent('subagent-workspace');
   const empty = ui.renderSubagentWorkspace({});
@@ -6745,7 +6745,7 @@ test('AddAccountModal supports manual OAuth authorization code fallback login, E
   tree = ui.renderQuotas();
   const switchBtn = ui.find(tree, 'agy-add-account-switch-auth-code');
   assert.ok(switchBtn);
-  assert.ok(ui.collectText(switchBtn).includes('改用授权码登录'));
+  assert.ok(ui.collectText(switchBtn).includes('改用授權碼登入'));
   assert.equal(ui.find(tree, 'agy-add-account-auth-code-panel'), null);
 
   // First click surfaces switch error without entering authCode mode
@@ -6769,8 +6769,8 @@ test('AddAccountModal supports manual OAuth authorization code fallback login, E
   const copyBtn = ui.find(tree, 'agy-add-account-copy-url');
   assert.ok(openBtn);
   assert.ok(copyBtn);
-  assert.ok(ui.collectText(openBtn).includes('打开授权页'));
-  assert.ok(ui.collectText(copyBtn).includes('复制授权链接'));
+  assert.ok(ui.collectText(openBtn).includes('開啟授權頁'));
+  assert.ok(ui.collectText(copyBtn).includes('複製授權連結'));
   openBtn.props.onClick();
   copyBtn.props.onClick();
   await new Promise(r => setImmediate(r));
@@ -6955,7 +6955,7 @@ test('Issue #208 CLI source badges/filters/search & includeCliUsage toggle and h
   settingsTree = ui.renderSettings();
   const cliRow = ui.find(settingsTree, 'agy-setting-row-includeCliUsage');
   assert.ok(cliRow);
-  assert.ok(ui.collectText(cliRow).includes('合并统计 Antigravity CLI 用量'));
+  assert.ok(ui.collectText(cliRow).includes('合併統計 Antigravity CLI 用量'));
   assert.equal(ui.find(settingsTree, 'agy-setting-includeCliUsage').props.checked, true);
   ui.find(settingsTree, 'agy-setting-includeCliUsage').props.onCheckedChange(false);
   assert.deepEqual({ ...changes.at(-1) }, { includeCliUsage: false });
@@ -7115,8 +7115,8 @@ test('Issue #218 / PR #219: autoCollapseMcpTools renders subordinate autoCollaps
   const doneItem = ui.find(tree, 'agy-setting-autoCollapseMcpMode-done');
   const alwaysItem = ui.find(tree, 'agy-setting-autoCollapseMcpMode-always');
   assert.ok(doneItem && alwaysItem);
-  assert.equal(ui.collectText(doneItem).trim(), '完成后自动收起');
-  assert.equal(ui.collectText(alwaysItem).trim(), '默认立即收起');
+  assert.equal(ui.collectText(doneItem).trim(), '完成後自動收起');
+  assert.equal(ui.collectText(alwaysItem).trim(), '預設立即收起');
 
   alwaysItem.props.onClick();
   assert.deepEqual({ ...changes.at(-1) }, { autoCollapseMcpMode: 'always' });
@@ -7140,15 +7140,15 @@ test('macOS animation FPS is selectable from Motion & sidebar', () => {
   ui.find(tree, 'agy-settings-cat-beams').props.onClick();
   tree = ui.renderSettings();
   const row = ui.find(tree, 'agy-setting-row-animationFps');
-  assert.equal(row.props.label, '动画帧率');
-  assert.equal(row.props.description, '状态动画和 3D 小球');
+  assert.equal(row.props.label, '動畫幀率');
+  assert.equal(row.props.description, '狀態動畫和 3D 小球');
   assert.equal(row.props.rightElement.props.testId, 'agy-setting-animationFps');
   assert.equal(ui.collectText(ui.find(tree, 'agy-setting-animationFps')).trim(), '30 FPS');
   assert.ok(ui.find(tree, 'agy-setting-animationFps-30').props.selected);
   ui.find(tree, 'agy-setting-animationFps-45').props.onClick();
   tree = ui.renderSettings();
   assert.equal(ui.collectText(ui.find(tree, 'agy-setting-animationFps')).trim(), '45 FPS');
-  assert.equal(ui.collectText(ui.find(tree, 'agy-setting-animationFps-0')).trim(), '跟随屏幕');
+  assert.equal(ui.collectText(ui.find(tree, 'agy-setting-animationFps-0')).trim(), '跟隨螢幕');
   ui.find(tree, 'agy-setting-animationFps-0').props.onClick();
   assert.deepEqual(JSON.parse(JSON.stringify(changes)), [{ animationFps: 45 }, { animationFps: 0 }]);
 
@@ -7445,8 +7445,8 @@ test('Issue #250: Settings renders autoSwitchQuotaGroup sub-row conditionally un
   assert.equal(drawer.props.className, 'pt-bubble-panel');
   assert.equal(ui.findAll(drawer, n => n.props?.className === 'pt-bubble-title').length, 1);
   const drawerText = ui.collectText(drawer);
-  assert.ok(drawerText.includes('触发额度分组'));
-  assert.ok(drawerText.includes('控制哪组 5 小时或周额度耗尽时触发自动切号'));
+  assert.ok(drawerText.includes('觸發額度分組'));
+  assert.ok(drawerText.includes('控制哪組 5 小時或週額度耗盡時觸發自動切號'));
   assert.ok(ui.find(tree, 'agy-setting-autoSwitchQuotaGroup-any'));
   assert.ok(ui.find(tree, 'agy-setting-autoSwitchQuotaGroup-active'));
   assert.ok(ui.find(tree, 'agy-setting-autoSwitchQuotaGroup-gemini'));
@@ -7461,13 +7461,13 @@ test('Issue #250: Settings renders autoSwitchQuotaGroup sub-row conditionally un
   let quotasTree = ui.renderQuotas();
   const autoCtrl = ui.find(quotasTree, 'agy-autoswitch-control');
   assert.ok(autoCtrl);
-  assert.ok(autoCtrl.props['data-pt-tip'].includes('触发额度分组: 仅 Gemini 额度'));
+  assert.ok(autoCtrl.props['data-pt-tip'].includes('觸發額度分組: 僅 Gemini 額度'));
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(autoCtrl.props['data-pt-tip']), false);
 
   const defaultQuotasUi = createPanelHarness(accountsData, { enabled: true, language: 'zh-CN', multiAccount: true, autoSwitchAccount: true, autoSwitchQuotaGroup: 'any' });
   const defaultCtrl = defaultQuotasUi.find(defaultQuotasUi.renderQuotas(), 'agy-autoswitch-control');
   assert.ok(defaultCtrl);
-  assert.equal(defaultCtrl.props['data-pt-tip'].includes('触发额度分组'), false);
+  assert.equal(defaultCtrl.props['data-pt-tip'].includes('觸發額度分組'), false);
 
   // 4. English Settings + cross-category search discovery + English Quotas tooltip
   const enUi = createPanelHarness(accountsData, { enabled: true, language: 'en', multiAccount: true, autoSwitchAccount: true, autoSwitchQuotaGroup: 'active' });
@@ -7541,7 +7541,7 @@ test('PR #255: ExternalSubagentsSection preserves saved Codex effort, warns on u
     const warning = ui.find(targetRow, 'agy-setting-externalWorkerTarget-warning');
     assert.ok(warning, `${catalogSource}: unconfigured Codex model warning must render`);
     const warningText = ui.collectText(warning);
-    assert.equal(warningText, '当前所选模型不在本机 Codex 已配置模型列表中，请重新选择或刷新目录。');
+    assert.equal(warningText, '目前所選模型不在本機 Codex 已配置模型清單中，請重新選擇或重新整理目錄。');
     assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(warningText), false);
 
     const trigger = ui.find(targetRow, 'agy-setting-externalWorkerTarget');
@@ -7673,7 +7673,7 @@ test('PR #255: SubagentWorkspaceView merges live selectedSummary.phase while run
 
   // 1. Live summary phase ('tool') immediately overrides stale detail phase ('starting') while running
   let wsTree = ui.renderSubagentWorkspace({ initialSessionId: 'sub_phase_1' });
-  assert.equal(ui.collectText(ui.find(wsTree, 'agy-subws-live-status')).trim(), '正在执行工具…');
+  assert.equal(ui.collectText(ui.find(wsTree, 'agy-subws-live-status')).trim(), '正在執行工具…');
 
   // 2. Live summary phase updates to 'thinking' without detail cache refresh
   liveStatus = {
@@ -7689,7 +7689,7 @@ test('PR #255: SubagentWorkspaceView merges live selectedSummary.phase while run
     active: [{ sessionId: 'sub_phase_1', role: 'Live Worker', status: 'running', parentConversationId: 'conv-1' }]
   };
   wsTree = ui.renderSubagentWorkspace({ initialSessionId: 'sub_phase_1' });
-  assert.equal(ui.collectText(ui.find(wsTree, 'agy-subws-live-status')).trim(), '正在启动…');
+  assert.equal(ui.collectText(ui.find(wsTree, 'agy-subws-live-status')).trim(), '正在啟動…');
 
   // 4. Once completed, summary phase is ignored and live status banner hides
   liveStatus = {
@@ -7737,7 +7737,7 @@ test('Overview charts fix sub-dollar cost sparkline, yearly heatmap future/peak 
     const ui24h = createPanelHarness(null, { overviewRange: '24h', language: 'zh-CN' });
     const tree24h = ui24h.renderOverview({ requests: [] });
     const summary24h = ui24h.collectText(ui24h.find(tree24h, 'agy-range-summary'));
-    assert.match(summary24h, /\d{2}:\d{2}\s*-\s*现在$/);
+    assert.match(summary24h, /\d{2}:\d{2}\s*-\s*現在$/);
     assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(summary24h), false);
     assert.notEqual(yestSummary, summary24h);
   }
@@ -7796,7 +7796,7 @@ test('Overview charts fix sub-dollar cost sparkline, yearly heatmap future/peak 
     assert.equal(otherSeg.props['data-dim'], undefined);
     assert.equal(topSeg.props['data-dim'], 'true');
     // Switch ProjectUsage tab to cost -> unpriced projects show '-' instead of '$0.00'
-    const projectCard = ui.findAll(tree, n => n.type === 'section' && ui.collectText(n).includes('项目用量统计'))[0];
+    const projectCard = ui.findAll(tree, n => n.type === 'section' && ui.collectText(n).includes('專案用量統計'))[0];
     const costTabBtn = ui.findAll(projectCard, n => n.type === 'button' && ui.collectText(n).trim() === '费用')[0];
     costTabBtn.props.onClick();
     tree = ui.renderOverview({ requests: reqs });
@@ -7920,16 +7920,16 @@ test('Issue #285: Quotas panel renders linear-pace tick mark and pace tooltip on
   assert.equal(ticks.length, 2, 'Only active weekly buckets should render linear-pace ticks');
   assert.equal(ticks[0].props['data-expected-percent'], '29');
   assert.equal(ticks[0].props.style.left, '28.57%');
-  assert.equal(ticks[0].props['data-pt-tip'], '7 天匀速参考剩余 29%');
+  assert.equal(ticks[0].props['data-pt-tip'], '7 天勻速參考剩餘 29%');
 
   const weeklyHeader = ui.find(tree, 'agy-quota-panel-weekly-row-0');
   assert.ok(weeklyHeader);
   const tip = weeklyHeader.props['data-pt-tip'] || '';
   assert.ok(tip.includes('第 6 / 7 天'));
-  assert.ok(tip.includes('结余 +13%'));
-  assert.ok(tip.includes('7 天匀速参考剩余 29%'));
-  assert.ok(tip.includes('后续日均 21%/天'));
-  assert.ok(tip.includes('预计可撑至重置'));
+  assert.ok(tip.includes('結餘 +13%'));
+  assert.ok(tip.includes('7 天勻速參考剩餘 29%'));
+  assert.ok(tip.includes('後續日均 21%/天'));
+  assert.ok(tip.includes('預計可撐至重置'));
   assert.equal(forbiddenDot.test(tip), false);
 
   const untouchedHeader = ui.find(tree, 'agy-quota-panel-weekly-row-1');
@@ -7939,8 +7939,8 @@ test('Issue #285: Quotas panel renders linear-pace tick mark and pace tooltip on
   const zeroHeader = ui.find(tree, 'agy-quota-panel-weekly-row-2');
   assert.ok(zeroHeader);
   const zeroTip = zeroHeader.props['data-pt-tip'] || '';
-  assert.ok(zeroTip.includes('后续日均 0%/天'));
-  assert.ok(zeroTip.includes('预计可撑 0.0 天'));
+  assert.ok(zeroTip.includes('後續日均 0%/天'));
+  assert.ok(zeroTip.includes('預計可撐 0.0 天'));
   assert.equal(forbiddenDot.test(zeroTip), false);
   assert.equal(forbiddenDot.test(ui.collectText(tree)), false);
 
@@ -8002,7 +8002,7 @@ test('Issue #292: Settings UI renders Prompt Enhancer shortcut capture row, capt
   tree = ui.renderSettings();
   captureBtn = ui.find(tree, 'agy-setting-betaPromptEnhanceHotkey-capture');
   assert.equal(captureBtn.props['data-recording'], 'true');
-  assert.equal(ui.collectText(captureBtn), '请按下快捷键…（Esc 取消）');
+  assert.equal(ui.collectText(captureBtn), '請按下快速鍵…（Esc 取消）');
 
   // Modifier-only keydown stays in recording state with no error
   let prevented = false;
@@ -8028,7 +8028,7 @@ test('Issue #292: Settings UI renders Prompt Enhancer shortcut capture row, capt
   tree = ui.renderSettings();
   const reservedErr = ui.find(tree, 'agy-setting-betaPromptEnhanceHotkey-error');
   assert.ok(reservedErr, 'Reserved combo must surface inline validation error');
-  assert.match(ui.collectText(reservedErr), /保留组合/);
+  assert.match(ui.collectText(reservedErr), /保留組合/);
   assert.equal(changes.length, 0);
 
   // Bare unmodified key (E) -> inline error, no setting change
@@ -8036,7 +8036,7 @@ test('Issue #292: Settings UI renders Prompt Enhancer shortcut capture row, capt
     key: 'e', code: 'KeyE', ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, preventDefault() {}, stopPropagation() {}
   });
   tree = ui.renderSettings();
-  assert.match(ui.collectText(ui.find(tree, 'agy-setting-betaPromptEnhanceHotkey-error')), /修饰键/);
+  assert.match(ui.collectText(ui.find(tree, 'agy-setting-betaPromptEnhanceHotkey-error')), /修飾鍵/);
   assert.equal(changes.length, 0);
 
   // Unsupported key (Ctrl+Enter) -> inline error, no setting change
@@ -8044,7 +8044,7 @@ test('Issue #292: Settings UI renders Prompt Enhancer shortcut capture row, capt
     key: 'Enter', code: 'Enter', ctrlKey: true, altKey: false, shiftKey: false, metaKey: false, preventDefault() {}, stopPropagation() {}
   });
   tree = ui.renderSettings();
-  assert.match(ui.collectText(ui.find(tree, 'agy-setting-betaPromptEnhanceHotkey-error')), /不支持该按键/);
+  assert.match(ui.collectText(ui.find(tree, 'agy-setting-betaPromptEnhanceHotkey-error')), /不支援該按鍵/);
   assert.equal(changes.length, 0);
 
   // Valid combo (Ctrl+Shift+K) -> saves canonical shortcut, exits recording, clears error
@@ -8062,7 +8062,7 @@ test('Issue #292: Settings UI renders Prompt Enhancer shortcut capture row, capt
   ui.find(tree, 'agy-setting-betaPromptEnhanceHotkey-disable').props.onClick();
   assert.deepEqual({ ...changes.at(-1) }, { betaPromptEnhanceHotkey: '' });
   tree = ui.renderSettings();
-  assert.equal(ui.collectText(ui.find(tree, 'agy-setting-betaPromptEnhanceHotkey-capture')), '已禁用');
+  assert.equal(ui.collectText(ui.find(tree, 'agy-setting-betaPromptEnhanceHotkey-capture')), '已停用');
   assert.equal(ui.find(tree, 'agy-setting-betaPromptEnhanceHotkey-capture').props['data-disabled'], 'true');
   assert.equal(ui.find(tree, 'agy-setting-betaPromptEnhanceHotkey-disable').props.disabled, true);
   assert.equal(ui.find(tree, 'agy-setting-betaPromptEnhanceHotkey-reset').props.disabled, false);
@@ -8253,7 +8253,7 @@ test('Issue #297: Overview Progress shows read-only silence warning after 90s an
   const progTree = ui.renderProgress();
   const stallHint = ui.find(progTree, 'agy-progress-stall-hint');
   assert.ok(stallHint, 'Progress must surface read-only silence hint when silent >= 90s');
-  assert.ok(ui.collectText(stallHint).includes('疑似静默断流'));
+  assert.ok(ui.collectText(stallHint).includes('疑似靜默斷流'));
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/u.test(ui.collectText(progTree)), false);
 
   // Under 90s must NOT trigger false stall hint
@@ -8277,7 +8277,7 @@ test('Issue #297: Overview Progress shows read-only silence warning after 90s an
   const errTree = uiErr.renderEventTable(errDashboard, true);
   const badges = uiErr.findAll(errTree, n => n.props?.['data-testid'] === 'agy-error-stream-stall-badge');
   assert.equal(badges.length, 1);
-  assert.equal(uiErr.collectText(badges[0]), '断流超时');
+  assert.equal(uiErr.collectText(badges[0]), '斷流超時');
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/u.test(uiErr.collectText(errTree)), false);
 });
 
@@ -8678,11 +8678,9 @@ test('previous account recovery requires confirmation and has a label in every l
   assert.deepEqual(switches, [{ id: account.id, restorePrevious: true }]);
   const zh = ui.collectText(button(createPanelHarness(null).renderRecovery(account)));
   const tw = ui.collectText(button(createPanelHarness(null, { language: 'zh-TW' }).renderRecovery(account)));
-  assert.equal(zh, '恢复上一正常账号');
-  assert.equal(tw, toZhTw(zh));
-  for (const language of SUPPORTED_LANGUAGES.filter(lang => !['en', 'zh-CN', 'zh-TW'].includes(lang))) {
-    assert.ok(getLocalePack(language).uiEntries['Restore previous account'], language);
-  }
+  assert.equal(zh, '恢復上一正常帳號');
+  assert.equal(tw, '恢復上一正常帳號');
+  assert.deepEqual([...SUPPORTED_LANGUAGES], ['zh-TW', 'en']);
 });
 
 test('Linux account switch preserves the active credential when dictation cleanup fails', t => {
@@ -8763,7 +8761,7 @@ test('Issue #393 & hideClaudeQuota: sidebar switcher shows compact reset countdo
   const popToggle = ui.find(swTree, 'agy-popover-hide-claude-toggle');
   assert.ok(popToggle);
   assert.equal(popToggle.props['aria-pressed'], false);
-  assert.equal(popToggle.props['aria-label'], '仅 Gemini');
+  assert.equal(popToggle.props['aria-label'], '僅 Gemini');
   assert.equal(ui.collectText(popToggle).trim(), '', 'Popover Gemini-only toggle renders as icon-only button');
   popToggle.props.onClick();
 
@@ -8964,8 +8962,8 @@ test('accountPrivacyMode & Ultra 5x/20x tier persistence: eye toggles mask email
     const swFullText = ui.collectText(swTree);
     assert.equal(swFullText.includes('baipiaoshisange13@gmail.com'), false);
     assert.equal(swFullText.includes('tstarlitf@gmail.com'), false);
-    assert.equal(swFullText.includes('主力大号'), false);
-    assert.equal(swFullText.includes('五倍小号'), false);
+    assert.equal(swFullText.includes('主力大號'), false);
+    assert.equal(swFullText.includes('五倍小號'), false);
     assert.ok(swFullText.includes('ba***@gmail.com'));
     assert.ok(swFullText.includes('ts***@gmail.com'));
     assert.ok(swFullText.includes('九方辰'), 'Distinct profile display name remains readable');
@@ -8978,15 +8976,15 @@ test('accountPrivacyMode & Ultra 5x/20x tier persistence: eye toggles mask email
     const quotasText = ui.collectText(quotasTree);
     assert.equal(quotasText.includes('baipiaoshisange13@gmail.com'), false);
     assert.equal(quotasText.includes('tstarlitf@gmail.com'), false);
-    assert.equal(quotasText.includes('主力大号'), false);
-    assert.equal(quotasText.includes('项目专用勿动'), false);
+    assert.equal(quotasText.includes('主力大號'), false);
+    assert.equal(quotasText.includes('專案專用勿動'), false);
     assert.equal(quotasText.includes('备用额度池'), false);
     assert.ok(quotasText.includes('ba***@gmail.com'));
     assert.ok(quotasText.includes('ts***@gmail.com'));
     assert.equal(/[\u00b7\u2022\u2027\u30fb]/u.test(quotasText), false);
     // Ensure tooltips do not leak raw alias/note/email when masked
     const notePill = ui.find(quotasTree, 'agy-account-note-pill-acct-u20');
-    assert.equal(String(notePill.props['data-pt-tip'] || '').includes('项目专用勿动'), false);
+    assert.equal(String(notePill.props['data-pt-tip'] || '').includes('專案專用勿動'), false);
     for (const aliasNode of ui.findAll(quotasTree, n => n.props?.['data-testid'] === 'agy-account-alias-tag')) {
       assert.equal(aliasNode.props['data-pt-tip'], undefined);
     }
@@ -9234,7 +9232,7 @@ test('PR #433 audit edge cases: partial syncActive preserves enrichment, 5x->20x
     assert.equal(publicBadges.length, 3);
     assert.equal(publicBadges[0].props['data-pt-tip'], 'upgraded@example.com');
     assert.equal(publicBadges[1].props['data-pt-tip'], 'other@example.com');
-    assert.ok(String(publicBadges[2].props['data-pt-tip'] || '').includes('历史请求'));
+    assert.ok(String(publicBadges[2].props['data-pt-tip'] || '').includes('歷史請求'));
 
     ui.setOptions({ accountPrivacyMode: true });
     const reqAllPrivate = ui.renderEventTable(dash, false);
@@ -9242,7 +9240,7 @@ test('PR #433 audit edge cases: partial syncActive preserves enrichment, 5x->20x
     assert.equal(privateBadges.length, 3);
     assert.equal(privateBadges[0].props['data-pt-tip'], undefined, 'Attributed request row must not leak raw email in data-pt-tip under privacy mode');
     assert.equal(privateBadges[1].props['data-pt-tip'], undefined, 'Attributed error/request row must not leak raw email in data-pt-tip under privacy mode');
-    assert.ok(String(privateBadges[2].props['data-pt-tip'] || '').includes('历史请求'), 'Unattributed historical tooltip remains intact');
+    assert.ok(String(privateBadges[2].props['data-pt-tip'] || '').includes('歷史請求'), 'Unattributed historical tooltip remains intact');
     assert.equal(ui.collectText(reqAllPrivate).includes('upgraded@example.com'), false);
     assert.equal(ui.collectText(reqAllPrivate).includes('other@example.com'), false);
   } finally {
@@ -9283,8 +9281,8 @@ test('Issue #422: Settings renders externalAllowModelOverride toggle under Exter
   assert.ok(row, 'externalAllowModelOverride row must render inside ExternalSubagentsSection');
   assert.ok(sw, 'externalAllowModelOverride switch must render');
   assert.equal(sw.props.checked, false);
-  assert.ok(ui.collectText(row).includes('允许主会话覆写模型与挡位'));
-  assert.ok(ui.collectText(row).includes('关闭时锁定上方所选模型与挡位'));
+  assert.ok(ui.collectText(row).includes('允許主會話覆寫模型與擋位'));
+  assert.ok(ui.collectText(row).includes('關閉時鎖定上方所選模型與擋位'));
 
   // Toggle ON invokes env.change({ externalAllowModelOverride: true })
   sw.props.onCheckedChange(true);

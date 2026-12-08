@@ -813,7 +813,7 @@ test('Thinking-only translation respects strict scope, display:contents Intersec
   const translateReqs = requests.filter(r => r.method === 'beta.translateThinking');
   assert.equal(translateReqs.length, 1);
   assert.equal(translateReqs[0].params.text, 'Inspecting the parser and verifying edge cases.');
-  assert.equal(translateReqs[0].params.targetLang, 'zh-CN');
+  assert.equal(translateReqs[0].params.targetLang, 'zh-TW');
 
   // Native markdown subtree is NEVER mutated
   assert.equal(thinkingMd.textContent, 'Inspecting the parser and verifying edge cases.');
@@ -1115,7 +1115,7 @@ test('Composer ghost text triggers only on running -> idle when empty, hides nat
   const predReqs = requests.filter(r => r.method === 'beta.predictIntent');
   assert.equal(predReqs.length, 1);
   assert.equal(predReqs[0].params.conversationId, 'conv-1');
-  assert.equal(predReqs[0].params.language, 'zh-CN');
+  assert.equal(predReqs[0].params.language, 'zh-TW');
   assert.deepEqual(JSON.parse(JSON.stringify(predReqs[0].params.turns)), [
     { user: 'Fix the login bug', assistant: 'Fixed the token expiry check in auth.js.' }
   ]);
@@ -2227,7 +2227,7 @@ test('Inline activity translation translates steps/focus/loading/summaries, pres
         ok: true,
         engineUsed: 'free',
         results: (params.texts || []).map(t => ({
-          text: params.targetLang === 'zh-CN' ? (translations[t] || `[zh-CN] ${t}`) : `[${params.targetLang}] ${t}`,
+          text: params.targetLang === 'zh-TW' ? (translations[t] || `[zh-TW] ${t}`) : `[${params.targetLang}] ${t}`,
           cached: false,
           skipped: false
         }))
@@ -2260,7 +2260,7 @@ test('Inline activity translation translates steps/focus/loading/summaries, pres
 
   const batchReqs = requests.filter(r => r.method === 'beta.translateBatch');
   assert.equal(batchReqs.length, 1);
-  assert.equal(batchReqs[0].params.targetLang, 'zh-CN');
+  assert.equal(batchReqs[0].params.targetLang, 'zh-TW');
   assert.equal(batchReqs[0].params.texts.includes('Dockerfile'), false);
   assert.equal(batchReqs[0].params.texts.includes('Makefile'), false);
   assert.equal(batchReqs[0].params.texts.includes('.gitignore'), false);
@@ -2274,7 +2274,7 @@ test('Inline activity translation translates steps/focus/loading/summaries, pres
   assert.equal(loadingEl.getAttribute('data-pt-tip'), 'Analyzing workspace...');
 
   // Verify middle dot stripped and replaced with ' - ' + localized exit code (ZERO middle dots!)
-  assert.equal(summarySpan.textContent, '运行单元测试 - 退出码 0');
+  assert.equal(summarySpan.textContent, '运行单元测试 - 退出碼 0');
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(summarySpan.textContent), false);
 
   // Hardening 2: native-i18n.js localized title & data-agy-original-title preserved untouched!
@@ -2295,38 +2295,34 @@ test('Inline activity translation translates steps/focus/loading/summaries, pres
   assert.equal(stepSpan.getAttribute('data-pt-tip'), '正在检查认证中间件\nInspecting authentication middleware');
   assert.equal(loadingEl.getAttribute('data-pt-tip'), '正在分析工作区...\nAnalyzing workspace...');
 
-  // Verify pt-BR and tr exit-code formatting + non-English Latin skip logic
+  // Verify en and zh-TW exit-code formatting and non-target script skip logic
   const exitOnlySpan = h('span', { className: 'truncate', title: 'Exited with code 1' }, 'Exited with code 1');
-  const trNativeSpan = h('span', { title: 'Yapılandırma kontrolü tamamlandı' }, 'Yapılandırma kontrolü tamamlandı');
-  const dePhraseSpan = h('span', { title: 'Überprüfung erfolgreich' }, 'Überprüfung erfolgreich');
+  const enNativeSpan2 = h('span', { title: 'Verification completed' }, 'Verification completed');
+  const zhPhraseSpan = h('span', { title: '正在驗證專案設定' }, '正在驗證專案設定');
   convView.appendChild(h('button', { 'aria-expanded': 'false' }, exitOnlySpan));
   convView.appendChild(h('div', { 'data-testid': 'step-plan' },
-    h('div', { 'data-testid': 'step-plan-item' }, trNativeSpan),
-    h('div', { 'data-testid': 'step-plan-item' }, dePhraseSpan)
+    h('div', { 'data-testid': 'step-plan-item' }, enNativeSpan2),
+    h('div', { 'data-testid': 'step-plan-item' }, zhPhraseSpan)
   ));
 
-  harness.setOptions({ language: 'pt-BR', betaThinkingDisplay: 'replace' });
+  harness.setOptions({ language: 'en', betaThinkingDisplay: 'replace' });
   controller.sync();
+  assert.equal(io.observed.has(enNativeSpan2), false, 'Native English phrase should be skipped in en mode');
   io.trigger(exitOnlySpan, true);
-  io.trigger(summarySpan, true);
+  io.trigger(zhPhraseSpan, true);
   timers.advance(60);
   await flushMicrotasks();
-  assert.equal(exitOnlySpan.textContent, 'Saiu com código 1');
-  assert.equal(summarySpan.textContent, '[pt-BR] Run unit tests - Saiu com código 0');
+  assert.equal(exitOnlySpan.textContent, 'Exited with code 1');
+  assert.equal(zhPhraseSpan.textContent, '[en] 正在驗證專案設定');
 
-  // Switch to tr: Turkish native phrase skipped (0 DOM mutation), German phrase NOT falsely skipped, exit code uses 'Çıkış kodu: N'
-  harness.setOptions({ language: 'tr' });
+  // Switch back to zh-TW: zhPhraseSpan skipped (0 DOM mutation), exit code uses '退出碼 N'
+  harness.setOptions({ language: 'zh-TW' });
   controller.sync();
-  assert.equal(io.observed.has(trNativeSpan), false, 'Native Turkish phrase should be skipped in tr mode');
-  assert.equal(trNativeSpan.getAttribute('title'), 'Yapılandırma kontrolü tamamlandı');
-  assert.equal(io.observed.has(dePhraseSpan), true, 'German phrase must not be falsely skipped in tr mode');
-  io.trigger(dePhraseSpan, true);
+  assert.equal(io.observed.has(zhPhraseSpan), false, 'Native Chinese phrase should be skipped in zh-TW mode');
   io.trigger(summarySpan, true);
   timers.advance(60);
   await flushMicrotasks();
-  assert.equal(exitOnlySpan.textContent, 'Çıkış kodu: 1');
-  assert.equal(summarySpan.textContent, '[tr] Run unit tests - Çıkış kodu: 0');
-  assert.equal(dePhraseSpan.textContent, '[tr] Überprüfung erfolgreich');
+  assert.equal(summarySpan.textContent, '运行单元测试 - 退出碼 0');
 
   // Verify [data-testid="agent-loading"] does NOT get data-pt-tip when backend marks it skipped
   const skippedLoading = h('div', { 'data-testid': 'agent-loading' },
@@ -2354,7 +2350,7 @@ test('Inline activity translation translates steps/focus/loading/summaries, pres
   // Manual thinking trigger keeps inline translations active; turning off betaActivityTranslate tears them down cleanly
   harness.setOptions({ betaThinkingTrigger: 'manual' });
   controller.sync();
-  assert.equal(stepSpan.textContent, '[tr] Inspecting authentication middleware');
+  assert.equal(stepSpan.textContent, '正在检查认证中间件');
 
   harness.setOptions({ betaActivityTranslate: false });
   controller.sync();
@@ -2997,8 +2993,8 @@ test('enhancer RPC omits history by default, honors context opt-out, and stays d
 test('betaTranslateTargetLang decouples thinking & inline activity translation from UI language, preserves UI pill locale, and reuses LRU cache on switch back', async () => {
   const harness = createHarness({
     enabled: true,
-    language: 'zh-CN',
-    betaTranslateTargetLang: 'ja',
+    language: 'zh-TW',
+    betaTranslateTargetLang: 'en',
     betaThinkingTranslate: true,
     betaActivityTranslate: true,
     betaThinkingDisplay: 'replace',
@@ -3008,16 +3004,16 @@ test('betaTranslateTargetLang decouples thinking & inline activity translation f
   const { h, document, api, env, ioInstances, timers, requests, flushMicrotasks } = harness;
 
   const trigger = h('button', { 'data-testid': 'thinking-collapsible-trigger', 'aria-expanded': 'true' }, 'Thought for 2s');
-  const nativeMd = h('div', { 'data-markdown-root': 'true' }, h('p', null, 'Checking authentication flow carefully.'));
-  const stepSpan = h('span', { title: 'Inspecting token cache' }, 'Inspecting token cache');
-  const summarySpan = h('span', { className: 'truncate', title: 'Run tests \u00b7 Exited with code 2' }, 'Run tests \u00b7 Exited with code 2');
-  const jaNativeSpan = h('span', { title: '設定ファイルを確認しています' }, '設定ファイルを確認しています');
+  const nativeMd = h('div', { 'data-markdown-root': 'true' }, h('p', null, '正在檢查驗證流程。'));
+  const stepSpan = h('span', { title: '正在檢查權杖快取' }, '正在檢查權杖快取');
+  const summarySpan = h('span', { className: 'truncate', title: '執行測試 \u00b7 Exited with code 2' }, '執行測試 \u00b7 Exited with code 2');
+  const enNativeSpan = h('span', { title: 'Checking config file' }, 'Checking config file');
 
   const convView = h('div', { 'data-testid': 'conversation-view' },
     h('div', null, trigger, h('div', null, nativeMd)),
     h('div', { 'data-testid': 'step-plan' },
       h('div', { 'data-testid': 'step-plan-item' }, stepSpan),
-      h('div', { 'data-testid': 'step-plan-item' }, jaNativeSpan)
+      h('div', { 'data-testid': 'step-plan-item' }, enNativeSpan)
     ),
     h('button', { 'aria-expanded': 'false' }, summarySpan)
   );
@@ -3040,7 +3036,7 @@ test('betaTranslateTargetLang decouples thinking & inline activity translation f
   const controller = api.mountBetaAi(env);
   controller.sync();
   const io = ioInstances[0];
-  assert.equal(io.observed.has(jaNativeSpan), false, 'Native Japanese step should be skipped when targetLang is ja');
+  assert.equal(io.observed.has(enNativeSpan), false, 'Native English step should be skipped when targetLang is en');
 
   io.trigger(nativeMd, true);
   io.trigger(stepSpan, true);
@@ -3051,42 +3047,39 @@ test('betaTranslateTargetLang decouples thinking & inline activity translation f
   const thinkingReqs = requests.filter(r => r.method === 'beta.translateThinking');
   const batchReqs = requests.filter(r => r.method === 'beta.translateBatch');
   assert.equal(thinkingReqs.length, 1);
-  assert.equal(thinkingReqs[0].params.targetLang, 'ja');
+  assert.equal(thinkingReqs[0].params.targetLang, 'en');
   assert.equal(batchReqs.length, 1);
-  assert.equal(batchReqs[0].params.targetLang, 'ja');
+  assert.equal(batchReqs[0].params.targetLang, 'en');
 
-  // Translated thinking body and inline activity follow targetLang (ja), while UI toggle pill stays in UI language (zh-CN)
   const translateRoot = convView.querySelector('[data-agy-translate-root="thinking"]');
-  assert.match(translateRoot.querySelector('.agy-beta-translate-body').textContent, /\[ja\] Checking authentication flow carefully\./);
+  assert.match(translateRoot.querySelector('.agy-beta-translate-body').textContent, /\[en\] 正在檢查驗證流程。/);
   assert.equal(translateRoot.querySelector('[data-testid="agy-thinking-translate-toggle"]').textContent, '原文');
-  assert.equal(stepSpan.textContent, '[ja] Inspecting token cache');
-  assert.equal(summarySpan.textContent, '[ja] Run tests - 終了コード 2');
+  assert.equal(stepSpan.textContent, '[en] 正在檢查權杖快取');
+  assert.equal(summarySpan.textContent, '[en] 執行測試 - Exited with code 2');
 
-  // Switch betaTranslateTargetLang to '' (follow UI language -> zh-CN): re-translates thinking & inline items
   harness.setOptions({ betaTranslateTargetLang: '' });
   controller.sync();
   io.trigger(stepSpan, true);
   io.trigger(summarySpan, true);
-  io.trigger(jaNativeSpan, true);
+  io.trigger(enNativeSpan, true);
   timers.advance(60);
   await flushMicrotasks();
 
   assert.equal(requests.filter(r => r.method === 'beta.translateThinking').length, 2);
-  assert.equal(requests.filter(r => r.method === 'beta.translateThinking')[1].params.targetLang, 'zh-CN');
-  assert.match(translateRoot.querySelector('.agy-beta-translate-body').textContent, /\[zh-CN\] Checking authentication flow carefully\./);
-  assert.equal(summarySpan.textContent, '[zh-CN] Run tests - 退出码 2');
+  assert.equal(requests.filter(r => r.method === 'beta.translateThinking')[1].params.targetLang, 'zh-TW');
+  assert.match(translateRoot.querySelector('.agy-beta-translate-body').textContent, /\[zh-TW\] 正在檢查驗證流程。/);
+  assert.equal(summarySpan.textContent, '執行測試 - 退出碼 2');
 
-  // Switch back to 'ja': hits frontend LRU cache synchronously with 0 new RPCs
   const thinkingCountBefore = requests.filter(r => r.method === 'beta.translateThinking').length;
   const batchCountBefore = requests.filter(r => r.method === 'beta.translateBatch').length;
-  harness.setOptions({ betaTranslateTargetLang: 'ja' });
+  harness.setOptions({ betaTranslateTargetLang: 'en' });
   controller.sync();
   timers.advance(60);
   await flushMicrotasks();
   assert.equal(requests.filter(r => r.method === 'beta.translateThinking').length, thinkingCountBefore);
   assert.equal(requests.filter(r => r.method === 'beta.translateBatch').length, batchCountBefore);
-  assert.match(translateRoot.querySelector('.agy-beta-translate-body').textContent, /\[ja\] Checking authentication flow carefully\./);
-  assert.equal(summarySpan.textContent, '[ja] Run tests - 終了コード 2');
+  assert.match(translateRoot.querySelector('.agy-beta-translate-body').textContent, /\[en\] 正在檢查驗證流程。/);
+  assert.equal(summarySpan.textContent, '[en] 執行測試 - Exited with code 2');
 
   controller.dispose();
 });
@@ -3384,8 +3377,8 @@ for (const endsStreaming of [true, false]) {
 test('Issue #271: betaActivityTranslate runs independently when betaThinkingTrigger is manual or betaThinkingTranslate is false', async () => {
   const harness = createHarness({
     enabled: true,
-    language: 'zh-CN',
-    betaTranslateTargetLang: 'ja',
+    language: 'zh-TW',
+    betaTranslateTargetLang: 'en',
     betaThinkingTranslate: true,
     betaThinkingTrigger: 'manual',
     betaThinkingDisplay: 'bilingual',
@@ -3395,9 +3388,9 @@ test('Issue #271: betaActivityTranslate runs independently when betaThinkingTrig
   const { h, document, api, env, ioInstances, moInstances, timers, requests, flushMicrotasks } = harness;
 
   const trigger = h('button', { 'data-testid': 'thinking-collapsible-trigger', 'aria-expanded': 'true' }, 'Thought for 2s');
-  const nativeMd = h('div', { 'data-markdown-root': 'true' }, h('p', null, 'Checking authentication flow carefully.'));
-  const stepSpan = h('span', { title: 'Inspecting workspace routes' }, 'Inspecting workspace routes');
-  const summarySpan = h('span', { className: 'truncate', title: 'Run unit tests \u00b7 Exited with code 1' }, 'Run unit tests \u00b7 Exited with code 1');
+  const nativeMd = h('div', { 'data-markdown-root': 'true' }, h('p', null, '正在檢查驗證流程。'));
+  const stepSpan = h('span', { title: '檢查工作區路由' }, '檢查工作區路由');
+  const summarySpan = h('span', { className: 'truncate', title: '執行單元測試 \u00b7 Exited with code 1' }, '執行單元測試 \u00b7 Exited with code 1');
 
   const convView = h('div', { 'data-testid': 'conversation-view' },
     h('div', null, trigger, h('div', null, nativeMd)),
@@ -3433,10 +3426,10 @@ test('Issue #271: betaActivityTranslate runs independently when betaThinkingTrig
 
   assert.equal(requests.filter(r => r.method === 'beta.translateThinking').length, 0);
   assert.equal(requests.filter(r => r.method === 'beta.translateBatch').length, 1);
-  assert.equal(requests.filter(r => r.method === 'beta.translateBatch')[0].params.targetLang, 'ja');
-  assert.equal(stepSpan.textContent, '[ja] Inspecting workspace routes');
-  assert.equal(stepSpan.getAttribute('data-pt-tip'), '[ja] Inspecting workspace routes\nInspecting workspace routes');
-  assert.equal(summarySpan.textContent, '[ja] Run unit tests - 終了コード 1');
+  assert.equal(requests.filter(r => r.method === 'beta.translateBatch')[0].params.targetLang, 'en');
+  assert.equal(stepSpan.textContent, '[en] 檢查工作區路由');
+  assert.equal(stepSpan.getAttribute('data-pt-tip'), '[en] 檢查工作區路由\n檢查工作區路由');
+  assert.equal(summarySpan.textContent, '[en] 執行單元測試 - Exited with code 1');
 
   // 2. Turning off betaThinkingTranslate while betaActivityTranslate stays ON:
   //    thinking overlay is removed, shared IntersectionObserver stays connected, and newly added steps still translate
@@ -3444,9 +3437,9 @@ test('Issue #271: betaActivityTranslate runs independently when betaThinkingTrig
   controller.sync();
   assert.equal(convView.querySelector('[data-agy-translate-root="thinking"]'), null);
   assert.equal(io.disconnected, false, 'shared IntersectionObserver must remain active while betaActivityTranslate is enabled');
-  assert.equal(stepSpan.textContent, '[ja] Inspecting workspace routes');
+  assert.equal(stepSpan.textContent, '[en] 檢查工作區路由');
 
-  const secondStepSpan = h('span', { title: 'Verifying build output' }, 'Verifying build output');
+  const secondStepSpan = h('span', { title: '驗證建置輸出' }, '驗證建置輸出');
   convView.querySelector('[data-testid="step-plan"]').appendChild(
     h('div', { 'data-testid': 'step-plan-item' }, secondStepSpan)
   );
@@ -3466,13 +3459,13 @@ test('Issue #271: betaActivityTranslate runs independently when betaThinkingTrig
 
   assert.equal(requests.filter(r => r.method === 'beta.translateThinking').length, 0);
   assert.equal(requests.filter(r => r.method === 'beta.translateBatch').length, 2);
-  assert.equal(secondStepSpan.textContent, '[ja] Verifying build output');
+  assert.equal(secondStepSpan.textContent, '[en] 驗證建置輸出');
 
   // 3. Disabling betaActivityTranslate restores original text and disconnects idle IntersectionObserver
   harness.setOptions({ betaActivityTranslate: false });
   controller.sync();
-  assert.equal(stepSpan.textContent, 'Inspecting workspace routes');
-  assert.equal(secondStepSpan.textContent, 'Verifying build output');
+  assert.equal(stepSpan.textContent, '檢查工作區路由');
+  assert.equal(secondStepSpan.textContent, '驗證建置輸出');
   assert.equal(io.disconnected, true);
 
   controller.dispose();

@@ -370,7 +370,7 @@ test('beta channel falls back to releases.atom on 403/429, picks highest semver 
     const calls = [];
     const res = await checkForUpdates({
       ...options,
-      language: 'vi',
+      language: 'zh-TW',
       fetcher: async (url, init = {}) => {
         assert.equal(init.headers?.Authorization, undefined);
         calls.push(url);
@@ -395,7 +395,7 @@ test('beta channel falls back to releases.atom on 403/429, picks highest semver 
           assert.equal(init.method, 'HEAD');
           return new Response(null, { status: 302, headers: { location: 'https://release-assets.githubusercontent.com/beta-bundle' } });
         }
-        if (url === 'https://raw.githubusercontent.com/owner/repo/v2.20.0-beta.20/docs/README_VI.md') {
+        if (url === 'https://raw.githubusercontent.com/owner/repo/v2.20.0-beta.20/docs/README_ZH_TW.md') {
           return new Response('### v2.20.0-beta.20\n- Ban beta 20\n', { status: 200 });
         }
         throw new Error('Unexpected URL: ' + url);
@@ -407,7 +407,7 @@ test('beta channel falls back to releases.atom on 403/429, picks highest semver 
     assert.equal(res.prerelease, true);
     assert.equal(res.releaseUrl, 'https://github.com/owner/repo/releases/tag/v2.20.0-beta.20');
     assert.equal(res.notes, '');
-    assert.equal(res.localizedNotes?.vi, '- Ban beta 20');
+    assert.equal(res.localizedNotes?.['zh-TW'], '- Ban beta 20');
     assert.equal(res.canInstall, true);
     assert.deepEqual(res.asset, {
       name: betaPkg,
@@ -709,7 +709,7 @@ test('extractReleaseNotesForLanguage filters bilingual release bodies and preser
   ].join('\n');
 
   const zhCn = extractReleaseNotesForLanguage(bilingual, 'zh-CN');
-  assert.match(zhCn, /^## 中文更新说明/);
+  assert.match(zhCn, /^## 中文更新說明/);
   assert.doesNotMatch(zhCn, /English Release Notes/);
 
   const zhTw = extractReleaseNotesForLanguage(bilingual, 'zh-TW');
@@ -719,7 +719,7 @@ test('extractReleaseNotesForLanguage filters bilingual release bodies and preser
   for (const lang of ['en', 'vi', 'fr']) {
     const en = extractReleaseNotesForLanguage(bilingual, lang);
     assert.match(en, /^## English Release Notes/);
-    assert.doesNotMatch(en, /中文更新说明/);
+    assert.doesNotMatch(en, /中文更新/);
   }
 
   const single = '## 中文说明\n- 新增功能';
@@ -763,22 +763,22 @@ test('fetchLocalizedReleaseNotes supports prerelease tags, rejects unsafe tags, 
   const seenUrls = [];
   const preNotes = await fetchLocalizedReleaseNotes({
     version: 'v2.19.0-beta.1',
-    language: 'vi',
-    project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+    language: 'zh-TW',
+    project: { githubUrl: 'https://github.com/PingpowerTW/agy-powertools' },
     fetcher: async url => {
       seenUrls.push(url);
-      return new Response('### v2.19.0-beta.1\n- Bản thử nghiệm\n\n### v2.18.0\n- Cũ', { status: 200 });
+      return new Response('### v2.19.0-beta.1\n- 繁體中文測試版\n\n### v2.18.0\n- 舊版', { status: 200 });
     }
   });
-  assert.deepEqual(seenUrls, ['https://raw.githubusercontent.com/WhiteBr1ck/agy-powertools/v2.19.0-beta.1/docs/README_VI.md']);
-  assert.equal(preNotes, '- Bản thử nghiệm');
+  assert.deepEqual(seenUrls, ['https://raw.githubusercontent.com/PingpowerTW/agy-powertools/v2.19.0-beta.1/docs/README_ZH_TW.md']);
+  assert.equal(preNotes, '- 繁體中文測試版');
 
   // Path traversal / injection tags must make zero network calls
   for (const bad of ['../main', '2.19.0-a..b', '2.19.0-a/b', '2.19.0-a#frag']) {
     const res = await fetchLocalizedReleaseNotes({
       version: bad,
-      language: 'vi',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+      language: 'zh-TW',
+      project: { githubUrl: 'https://github.com/PingpowerTW/agy-powertools' },
       fetcher: async () => { throw new Error('Should not fetch for unsafe tag: ' + bad); }
     });
     assert.equal(res, '');
@@ -788,11 +788,11 @@ test('fetchLocalizedReleaseNotes supports prerelease tags, rejects unsafe tags, 
   let cancelled = false;
   const untrusted = await fetchLocalizedReleaseNotes({
     version: '2.19.0',
-    language: 'vi',
-    project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+    language: 'zh-TW',
+    project: { githubUrl: 'https://github.com/PingpowerTW/agy-powertools' },
     fetcher: async () => ({
       ok: true,
-      url: 'https://evil.example/docs/README_VI.md',
+      url: 'https://evil.example/docs/README_ZH_TW.md',
       body: { cancel: async () => { cancelled = true; } }
     })
   });
@@ -808,18 +808,18 @@ test('checkForUpdates and createUpdateCheckStore fetch, cache, negatively cache 
       body: '## 中文更新说明\n- 新增子智能体\n\n---\n\n## English Release Notes\n- Added Subagents',
       assets: []
     };
-    const guidePayload = '## Lịch sử phiên bản\n\n### v2.18.0\n- **Tác nhân phụ**: Hỗ trợ đầy đủ Tiếng Việt.\n\n### v2.17.3\n- Bản cũ';
+    const guidePayload = '## 版本歷史\n\n### v2.18.0\n- **子智能體**：完整支援繁體中文。\n\n### v2.17.3\n- 舊版';
 
     let guideHits = 0;
     const okResult = await checkForUpdates({
       currentVersion: '2.17.3',
-      language: 'vi',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+      language: 'zh-TW',
+      project: { githubUrl: 'https://github.com/PingpowerTW/agy-powertools' },
       fetcher: async url => {
-        if (url === 'https://api.github.com/repos/WhiteBr1ck/agy-powertools/releases/latest') {
+        if (url === 'https://api.github.com/repos/PingpowerTW/agy-powertools/releases/latest') {
           return new Response(JSON.stringify(releasePayload), { status: 200 });
         }
-        if (url === 'https://raw.githubusercontent.com/WhiteBr1ck/agy-powertools/v2.18.0/docs/README_VI.md') {
+        if (url === 'https://raw.githubusercontent.com/PingpowerTW/agy-powertools/v2.18.0/docs/README_ZH_TW.md') {
           guideHits++;
           return new Response(guidePayload, { status: 200 });
         }
@@ -828,13 +828,13 @@ test('checkForUpdates and createUpdateCheckStore fetch, cache, negatively cache 
     });
     assert.equal(guideHits, 1);
     assert.equal(okResult.status, 'available');
-    assert.match(okResult.localizedNotes?.vi || '', /Tác nhân phụ/);
+    assert.match(okResult.localizedNotes?.['zh-TW'] || '', /繁體中文/);
 
     // 404 from raw.githubusercontent.com must fail-open and still return available update
     const failOpen = await checkForUpdates({
       currentVersion: '2.17.3',
-      language: 'vi',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+      language: 'zh-TW',
+      project: { githubUrl: 'https://github.com/PingpowerTW/agy-powertools' },
       fetcher: async url => {
         if (url.startsWith('https://api.github.com/')) return new Response(JSON.stringify(releasePayload), { status: 200 });
         return new Response('Not found', { status: 404 });
@@ -850,7 +850,7 @@ test('checkForUpdates and createUpdateCheckStore fetch, cache, negatively cache 
     store.recordResult({
       status: 'available',
       version: '2.18.0',
-      releaseUrl: 'https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v2.18.0',
+      releaseUrl: 'https://github.com/PingpowerTW/agy-powertools/releases/tag/v2.18.0',
       notes: releasePayload.body,
       canInstall: true
     }, { currentVersion: '2.17.3' });
@@ -860,8 +860,8 @@ test('checkForUpdates and createUpdateCheckStore fetch, cache, negatively cache 
     const inflightPromise = new Promise(r => { releaseDeferred = r; });
     const reqA = store.localizeNotes({
       version: '2.18.0',
-      language: 'vi',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+      language: 'zh-TW',
+      project: { githubUrl: 'https://github.com/PingpowerTW/agy-powertools' },
       fetcher: async () => {
         storeFetches++;
         await inflightPromise;
@@ -870,56 +870,56 @@ test('checkForUpdates and createUpdateCheckStore fetch, cache, negatively cache 
     });
     const reqB = store.localizeNotes({
       version: '2.18.0',
-      language: 'vi',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+      language: 'zh-TW',
+      project: { githubUrl: 'https://github.com/PingpowerTW/agy-powertools' },
       fetcher: async () => { throw new Error('Concurrent call must share inflight promise'); }
     });
     releaseDeferred();
     const [fetchedA, fetchedB] = await Promise.all([reqA, reqB]);
     assert.equal(storeFetches, 1);
-    assert.match(fetchedA.notes, /Tác nhân phụ/);
+    assert.match(fetchedA.notes, /完整支援繁體中文/);
     assert.equal(fetchedB.notes, fetchedA.notes);
 
     // 2. Subsequent call serves persisted cache without hitting network
     const cached = await store.localizeNotes({
       version: '2.18.0',
-      language: 'vi',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+      language: 'zh-TW',
+      project: { githubUrl: 'https://github.com/PingpowerTW/agy-powertools' },
       fetcher: async () => { throw new Error('Should use cached localizedNotes'); }
     });
     assert.equal(cached.notes, fetchedA.notes);
-    assert.match(store.snapshot('2.17.3').localizedNotes?.vi || '', /Tác nhân phụ/);
+    assert.match(store.snapshot('2.17.3').localizedNotes?.['zh-TW'] || '', /完整支援繁體中文/);
 
     // 3. 404 miss is negatively cached for TTL, then retried once TTL expires
-    let frFetches = 0;
-    const frMiss1 = await store.localizeNotes({
-      version: '2.18.0',
-      language: 'fr',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
-      fetcher: async () => { frFetches++; return new Response('Not found', { status: 404 }); }
+    let twFetches = 0;
+    const twMiss1 = await store.localizeNotes({
+      version: '2.18.1',
+      language: 'zh-TW',
+      project: { githubUrl: 'https://github.com/PingpowerTW/agy-powertools' },
+      fetcher: async () => { twFetches++; return new Response('Not found', { status: 404 }); }
     });
-    assert.equal(frMiss1.notes, '');
-    assert.equal(frFetches, 1);
+    assert.equal(twMiss1.notes, '');
+    assert.equal(twFetches, 1);
 
     clock += 60_000;
-    const frMissCached = await store.localizeNotes({
-      version: '2.18.0',
-      language: 'fr',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
-      fetcher: async () => { frFetches++; return new Response('### v2.18.0\n- Français', { status: 200 }); }
+    const twMissCached = await store.localizeNotes({
+      version: '2.18.1',
+      language: 'zh-TW',
+      project: { githubUrl: 'https://github.com/PingpowerTW/agy-powertools' },
+      fetcher: async () => { twFetches++; return new Response('### v2.18.1\n- 繁體中文更新說明', { status: 200 }); }
     });
-    assert.equal(frMissCached.notes, '');
-    assert.equal(frFetches, 1, 'must respect negative cache within TTL');
+    assert.equal(twMissCached.notes, '');
+    assert.equal(twFetches, 1, 'must respect negative cache within TTL');
 
     clock += 600_000;
-    const frAfterTtl = await store.localizeNotes({
-      version: '2.18.0',
-      language: 'fr',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
-      fetcher: async () => { frFetches++; return new Response('### v2.18.0\n- Français', { status: 200 }); }
+    const twAfterTtl = await store.localizeNotes({
+      version: '2.18.1',
+      language: 'zh-TW',
+      project: { githubUrl: 'https://github.com/PingpowerTW/agy-powertools' },
+      fetcher: async () => { twFetches++; return new Response('### v2.18.1\n- 繁體中文更新說明', { status: 200 }); }
     });
-    assert.equal(frAfterTtl.notes, '- Français');
-    assert.equal(frFetches, 2, 'must retry after negative cache TTL expires');
+    assert.equal(twAfterTtl.notes, '- 繁體中文更新說明');
+    assert.equal(twFetches, 2, 'must retry after negative cache TTL expires');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -1015,23 +1015,23 @@ test('createUpdateCheckStore clears localized release-notes miss cache when reco
     }, { currentVersion: '2.19.3' });
 
     // First localizeNotes call misses (404) and populates miss cache
-    const miss1 = await store.localizeNotes({ version: '2.19.4', language: 'ja', channel: 'stable', fetcher });
+    const miss1 = await store.localizeNotes({ version: '2.19.4', language: 'zh-TW', channel: 'stable', fetcher });
     assert.equal(miss1.notes, '');
     assert.equal(fetchCount, 1);
 
     // Second call within TTL hits miss cache without re-fetching
-    const miss2 = await store.localizeNotes({ version: '2.19.4', language: 'ja', channel: 'stable', fetcher });
+    const miss2 = await store.localizeNotes({ version: '2.19.4', language: 'zh-TW', channel: 'stable', fetcher });
     assert.equal(miss2.notes, '');
     assert.equal(fetchCount, 1);
 
-    // recordResult with Japanese notes must clear the miss entry for stable:2.19.4:ja
+    // recordResult with Traditional Chinese notes must clear the miss entry for stable:2.19.4:zh-TW
     store.recordResult({
       status: 'available',
       version: '2.19.4',
       channel: 'stable',
       releaseUrl: 'https://github.com/owner/repo/releases/tag/v2.19.4',
       notes: 'English notes',
-      localizedNotes: { ja: '日本語リリースノート' },
+      localizedNotes: { 'zh-TW': '繁體中文更新說明' },
       canInstall: true
     }, { currentVersion: '2.19.3' });
 
@@ -1040,7 +1040,7 @@ test('createUpdateCheckStore clears localized release-notes miss cache when reco
     delete persisted.latest.localizedNotes;
     writeFileSync(join(dir, 'update-check.json'), JSON.stringify(persisted));
 
-    const retry = await store.localizeNotes({ version: '2.19.4', language: 'ja', channel: 'stable', fetcher });
+    const retry = await store.localizeNotes({ version: '2.19.4', language: 'zh-TW', channel: 'stable', fetcher });
     assert.equal(retry.notes, '');
     assert.equal(fetchCount, 2, 'miss cache entry must have been cleared by recordResult');
   } finally {
@@ -1097,7 +1097,7 @@ test('Windows update launches static cmd via Explorer with Node fallback and wai
     }, ...opts
   });
   atomicJson(join(job, 'worker-ready.json'), { pid: 1234, nonce: 'stale-job' });
-  await assert.rejects(launch(), /启动确认超时.*可能被安全软件拦截.*install\.ps1/);
+  await assert.rejects(launch(), /更新行程啟動確認逾時/);
   assert.equal(calls.length, 2);
   assert.match(calls[0].command, /explorer\.exe$/i);
   assert.deepEqual(calls[0].args, [cmdPath]);
@@ -1116,7 +1116,7 @@ test('Windows update launches static cmd via Explorer with Node fallback and wai
 
   // 2. Worker log diagnostic replaces generic AV hint when startup writes stderr
   workerStderr = 'Error: custom bootstrap failure\n';
-  await assert.rejects(launch({ useExplorerCmd: false }), /启动确认超时: Error: custom bootstrap failure/);
+  await assert.rejects(launch({ useExplorerCmd: false }), /更新行程啟動確認逾時: Error: custom bootstrap failure/);
   workerStderr = '';
 
   // 3. Matching ready file succeeds on first explorer-cmd attempt
@@ -1419,11 +1419,11 @@ test('worker waits for a matching grant and checks that it owns the lock before 
   const { job, planPath, plan, paths } = workerFixture(t);
   const grant = join(job, 'worker-grant.json');
   atomicJson(grant, { pid: process.pid, nonce: 'stale-grant' });
-  await assert.rejects(awaitUpdateWorkerGrant(plan, planPath, { timeoutMs: 60 }), /启动确认超时/);
+  await assert.rejects(awaitUpdateWorkerGrant(plan, planPath, { timeoutMs: 60 }), /啟動確認逾時/);
   assert.deepEqual(JSON.parse(readFileSync(join(job, 'worker-ready.json'), 'utf8')), { nonce: plan.lockNonce, pid: process.pid });
   atomicJson(grant, { pid: process.pid, nonce: plan.lockNonce });
   atomicJson(join(paths.data, 'update.lock'), { pid: process.pid + 1, nonce: plan.lockNonce });
-  await assert.rejects(awaitUpdateWorkerGrant(plan, planPath), /任务已失效/);
+  await assert.rejects(awaitUpdateWorkerGrant(plan, planPath), /任務已失效/);
   atomicJson(join(paths.data, 'update.lock'), { pid: process.pid, nonce: plan.lockNonce });
   await awaitUpdateWorkerGrant(plan, planPath);
   if (process.platform === 'win32') {

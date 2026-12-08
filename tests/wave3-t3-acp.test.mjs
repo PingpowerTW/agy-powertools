@@ -205,8 +205,8 @@ test('Wave 3 settings: includeT3Acp and composerGitBar default to false, validat
   assert.equal(store.get().includeT3Acp, false);
   assert.equal(store.get().composerGitBar, false);
 
-  assert.throws(() => store.set({ includeT3Acp: 'yes' }), /设置/);
-  assert.throws(() => store.set({ composerGitBar: 1 }), /设置/);
+  assert.throws(() => store.set({ includeT3Acp: 'yes' }), /設定/);
+  assert.throws(() => store.set({ composerGitBar: 1 }), /設定/);
 
   store.set({ includeT3Acp: true, composerGitBar: true });
   const reloaded = createSettingsStore(dir).get();
@@ -555,7 +555,7 @@ test('Settings unified extraUsageSources group and EventTable T3 pill/filter wor
   assert.ok(groupHead, 'Unified extraUsageSources header must render under features');
   assert.ok(groupPanel, 'Unified extraUsageSources panel must render under features');
   const groupText = ui.textOf(groupHead) + ' ' + ui.textOf(groupPanel);
-  assert.match(groupText, /合并统计其他来源用量/);
+  assert.match(groupText, /合併統計其他來源用量/);
   assert.match(groupText, /1 \/ 3/);
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(groupText), false);
 
@@ -583,7 +583,7 @@ test('Settings unified extraUsageSources group and EventTable T3 pill/filter wor
 
   // Settings search must match T3 Code, Orca, group title, and legacy sources.
   const searchInput = ui.find(tree, 'agy-settings-search');
-  for (const query of ['T3 Code', 'Orca', '合并统计其他来源用量', '检查模型消耗', 'Antigravity CLI']) {
+  for (const query of ['T3 Code', 'Orca', '合併統計其他來源用量', '檢查模型消耗', 'Antigravity CLI']) {
     searchInput.props.onChange({ target: { value: query } });
     const filtered = ui.renderSettings();
     assert.ok(ui.find(filtered, 'agy-setting-row-extraUsageSources'), `Search "${query}" must reveal extraUsageSources group`);
@@ -613,7 +613,7 @@ test('Settings unified extraUsageSources group and EventTable T3 pill/filter wor
   assert.equal(ui.textOf(t3Opt).trim(), 'T3 Code');
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(ui.textOf(eventsTree)), false);
 
-  // Safety source displays as 权限审核 in zh-CN.
+  // Safety source displays as 權限審核 in zh-TW.
   const safetyUi = createPanelsContext({
     dashboard: {
       requests: [
@@ -625,10 +625,10 @@ test('Settings unified extraUsageSources group and EventTable T3 pill/filter wor
   });
   const safetyEventsTree = safetyUi.renderEvents();
   const safetyOpt = safetyUi.find(safetyEventsTree, 'agy-source-filter-safety');
-  assert.equal(safetyUi.textOf(safetyOpt).trim(), '权限审核');
+  assert.equal(safetyUi.textOf(safetyOpt).trim(), '權限審核');
   const safetyPills = safetyUi.findAll(safetyEventsTree, n => n?.props?.className === 'pt-source-tag' && n?.props?.['data-source'] === 'safety');
   assert.equal(safetyPills.length, 1);
-  assert.equal(safetyUi.textOf(safetyPills[0]).trim(), '权限审核');
+  assert.equal(safetyUi.textOf(safetyPills[0]).trim(), '權限審核');
 });
 
 test('Settings ExternalAcpSourcesManager, EventTable acp badge, and ExternalSubagents without redundant native wakeup toggle work cleanly', async () => {
@@ -668,7 +668,7 @@ test('Settings ExternalAcpSourcesManager, EventTable acp badge, and ExternalSuba
   const maskedEmailText = ui.textOf(ui.find(tree, 'agy-acp-source-email-acp-111111111111')).trim();
   assert.equal(maskedEmailText.includes('alice@example.com'), false, 'accountPrivacyMode must mask ACP account email');
   assert.match(maskedEmailText, /\*/);
-  assert.equal(ui.textOf(ui.find(tree, 'agy-acp-source-email-acp-222222222222')).trim(), '未识别账号');
+  assert.equal(ui.textOf(ui.find(tree, 'agy-acp-source-email-acp-222222222222')).trim(), '未識別帳號');
 
   // Toggle individual source disabled
   ui.find(tree, 'agy-acp-source-toggle-acp-111111111111').props.onChange();

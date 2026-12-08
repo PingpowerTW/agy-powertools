@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { DEFAULT_SETTINGS } from '../lib/settings.mjs';
+import { toZhTw } from '../lib/zh-tw.mjs';
 
 function picker(loadLocalFonts, fontError = '', language = 'zh-CN', initialOptions = {}) {
   let states = [], index = 0, options = { ...DEFAULT_SETTINGS, language, ...initialOptions };
@@ -13,6 +14,7 @@ function picker(loadLocalFonts, fontError = '', language = 'zh-CN', initialOptio
     useEffect() {}, useSyncExternalStore: (_, snapshot) => snapshot()
   };
   const context = vm.createContext({ React, window: {},
+    __agyToZhTw: toZhTw,
     document: { createElement: () => ({ dataset: {} }), head: { append() {} } },
     HC: 'popover', IC: 'trigger', JC: 'content', kT: 'select', lT: 'select-trigger', mT: 'select-menu', nT: 'select-item',
     Uy: 'button', UP: 'row', TP: 'card', VP: 'section', XP: 'switch', dq: 'icon'
@@ -83,7 +85,7 @@ test('读取失败、权限拒绝及 API 不可用均明确显示错误，允许
     await tick();
     const tree = ui.render();
     assert.equal(ui.byId(tree, 'agy-font-picker-error').length, 1);
-    assert.match(ui.byId(tree, 'agy-font-picker-error')[0].children[0], /读取字体失败/);
+    assert.match(ui.byId(tree, 'agy-font-picker-error')[0].children[0], /讀取字體失敗/);
     assert.equal(ui.byId(tree, 'agy-font-picker-option').length, 0);
   }
   let allowed = false;
@@ -119,8 +121,8 @@ test('单排原生控件：仅显示已安装字重且无“已安装”后缀�
   assert.equal(uiMulti.byId(tree, 'agy-custom-font-save').length, 0);
   assert.equal(uiMulti.byId(tree, 'agy-custom-font-weight')[0].props.disabled, undefined);
   const weightItems = uiMulti.all(tree, n => n.type === 'select-item');
-  assert.deepEqual(weightItems.map(n => n.children[0]), ['默认字重', '常规 (400)', '半粗 (600)', '粗体 (700)']);
-  assert.equal(weightItems.some(n => String(n.children[0]).includes('已安装')), false);
+  assert.deepEqual(weightItems.map(n => n.children[0]), ['預設字重', '常規 (400)', '半粗 (600)', '粗體 (700)']);
+  assert.equal(weightItems.some(n => String(n.children[0]).includes('已安裝')), false);
   await uiMulti.byId(tree, 'agy-custom-font-weight-600')[0].props.onClick();
   uiMulti.open(uiMulti.render());
   await tick();
@@ -152,7 +154,7 @@ test('字体列表支持上下循环与 Home、End 导航', async () => {
 });
 
 test('searches both scripts in all UI languages and saves the CSS family', async () => {
-  for (const [lang,expected] of [['zh-CN','测试字体'],['zh-TW','測試字體'],['en','Test Family']]) {
+  for (const [lang,expected] of [['zh-TW','測試字體'],['en','Test Family']]) {
     const ui = picker(async()=>['Test Family','Other'],'',lang);
     ui.open(ui.render());
     await tick();

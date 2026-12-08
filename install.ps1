@@ -19,7 +19,7 @@ foreach($agyCandidate in $agyCandidates){
     if($agyMajor -gt 22 -or ($agyMajor -eq 22 -and $agyMinor -ge 13)){$agyRuntime=$agyCandidate;break}
   }
 }
-if(-not $agyRuntime){throw '未找到可用的 Node.js。请安装 Node.js 22.13 或更高版本，或先启动 Antigravity。'}
+if(-not $agyRuntime){throw '找不到可用的 Node.js。請安裝 Node.js 22.13 或更高版本，或先啟動 Antigravity。'}
 $agyScript=if($Mode -eq 'Uninstall'){'scripts/uninstall.mjs'}else{'scripts/install.mjs'}
 $agyScriptPath=Join-Path $PSScriptRoot $agyScript
 if($Mode -eq 'Uninstall'){

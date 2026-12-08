@@ -276,16 +276,11 @@ test('Paused sidecar card can re-enable Powertools and reveal restart without a 
   assert.equal(restart.textContent, 'Restart to Enable');
 });
 
-test('renderAuxPaneHtml includes relaunchBlocked copy across the tested languages and preserves blocked/timeout feedback across healthy polls', async () => {
+test('renderAuxPaneHtml includes relaunchBlocked copy across the supported languages and preserves blocked/timeout feedback across healthy polls', async () => {
   for (const lang of SUPPORTED_LANGUAGES) {
     const html = renderAuxPaneHtml({ version: '2.18.0', language: lang });
     assert.ok(html.includes('relaunchBlocked'), `${lang} HTML missing relaunchBlocked`);
-    const pack = getLocalePack(lang);
-    if (pack) {
-      assert.ok(pack.sidecar?.relaunchBlocked?.trim(), `${lang} pack missing sidecar.relaunchBlocked`);
-      assert.doesNotMatch(pack.sidecar.relaunchBlocked, FORBIDDEN_DOTS, `${lang} sidecar.relaunchBlocked has forbidden dot`);
-      assert.ok(html.includes(JSON.stringify(pack.sidecar.relaunchBlocked)), `${lang} HTML should embed localized relaunchBlocked`);
-    }
+    assert.equal(getLocalePack(lang), null);
   }
 
   // Case 1: Proxy mismatch + relaunch-blocked -> shows relaunchBlocked + manual command immediately,
@@ -293,7 +288,7 @@ test('renderAuxPaneHtml includes relaunchBlocked copy across the tested language
   let statusPayload = {
     healthy: true,
     enabled: true,
-    language: 'zh-CN',
+    language: 'zh-TW',
     manualCommand: 'Antigravity.exe --remote-debugging-port=9222',
     proxy: { configured: true, mismatch: true }
   };
@@ -303,7 +298,7 @@ test('renderAuxPaneHtml includes relaunchBlocked copy across the tested language
     manualRestartRequired: true,
     reason: 'relaunch-blocked'
   };
-  const sb1 = createSidecarDomSandbox(renderAuxPaneHtml({ version: '2.18.0', language: 'zh-CN' }), {
+  const sb1 = createSidecarDomSandbox(renderAuxPaneHtml({ version: '2.18.0', language: 'zh-TW' }), {
     fetchImpl: async url => {
       if (String(url).startsWith('/api/status')) return { ok: true, json: async () => statusPayload };
       if (String(url).startsWith('/api/relaunch')) return { ok: true, json: async () => relaunchResponse };
@@ -322,7 +317,7 @@ test('renderAuxPaneHtml includes relaunchBlocked copy across the tested language
   await btn1.trigger('click');
   assert.equal(btn1.disabled, false, 'Button must re-enable immediately when relaunch is blocked');
   assert.equal(feedback1.hidden, false);
-  assert.ok(feedback1.textContent.includes('安全软件拦截'));
+  assert.ok(feedback1.textContent.includes('安全軟體攔截'));
   assert.equal(cmdBox1.hidden, false);
   assert.equal(cmdBox1.textContent, 'Antigravity.exe --remote-debugging-port=9222');
   assert.equal(copyBtn1.hidden, false);
@@ -937,7 +932,7 @@ test('Issue #100: Aux Pane resets update progress on installing -> idle, updates
   // Move to installing state
   await updatePoll.fn();
   assert.equal(updateFeedback.hidden, false);
-  assert.equal(updateFeedback.textContent, '正在安装并启动新版本…');
+  assert.equal(updateFeedback.textContent, '正在安裝並啟動新版本…');
   assert.equal(checkBtn.disabled, true);
 
   // New sidecar v2.18.1 comes online and reports idle via /api/status
@@ -1540,8 +1535,8 @@ test('native-host owns the account switch lock through preflight and relaunch, t
     const getState = () => JSON.parse(readFileSync(accountsPath, 'utf8'));
     const pendingId = getState().pendingSwitch.switchId;
     assert.equal(requests[0].credentialSwitch.switchId, pendingId);
-    assert.match((await rpc(2, 'proxy.relaunch', { force: true })).error, /正在切换账号或重启/);
-    assert.match((await rpc(3, 'accounts.switch', { accountId: 'acct-a' })).error, /正在切换账号或重启/);
+    assert.match((await rpc(2, 'proxy.relaunch', { force: true })).error, /正在切換帳號或重啟/);
+    assert.match((await rpc(3, 'accounts.switch', { accountId: 'acct-a' })).error, /正在切換帳號或重啟/);
     assert.equal(getState().pendingSwitch.switchId, pendingId);
     finishVerify({ scheduled: false, confirmed: false, reason: 'relaunch-blocked' });
     assert.match((await firstAttempt).error, /relaunch-blocked/);

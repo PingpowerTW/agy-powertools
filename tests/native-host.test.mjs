@@ -219,7 +219,7 @@ test('CDP retries the hub probe before installing its binding and preserves loca
   initialized = false;
   await state.navigate();
   for (const method of fileMethods) {
-    assert.match((await state.rpc(`file.${method}`)).error, /正在识别文件所在的窗口/);
+    assert.match((await state.rpc(`file.${method}`)).error, /正在識別檔案所在的視窗/);
   }
   initialized = true;
   assert.equal((await state.rpc('file.path')).path, state.localFile);
@@ -374,7 +374,7 @@ test('Issue #271: beta.translateBatch and translation cache/abort lifecycle stay
   await rpc('settings.set', {
     settings: {
       enabled: true,
-      language: 'zh-CN',
+      language: 'zh-TW',
       betaThinkingTranslate: false,
       betaThinkingTrigger: 'manual',
       betaActivityTranslate: true
@@ -382,7 +382,7 @@ test('Issue #271: beta.translateBatch and translation cache/abort lifecycle stay
   });
   const decoupledRes = await rpc('beta.translateBatch', { reqId: 'trb-decoupled', texts: ['Run tests'] });
   assert.equal(decoupledRes.ok, true);
-  assert.equal(decoupledRes.results[0].text, '[zh-CN] Run tests');
+  assert.equal(decoupledRes.results[0].text, '[zh-TW] Run tests');
 
   // 2. Switching betaThinkingTrigger to manual does NOT abort an in-flight activity batch
   await rpc('settings.set', { settings: { betaThinkingTranslate: true, betaThinkingTrigger: 'auto', betaActivityTranslate: true } });
@@ -416,7 +416,7 @@ test('Issue #271: beta.translateBatch and translation cache/abort lifecycle stay
   await new Promise(r => setTimeout(r, 20));
   assert.ok(pendingBatch);
   purgeCalls = 0;
-  await rpc('settings.set', { settings: { betaTranslateTargetLang: 'ja' } });
+  await rpc('settings.set', { settings: { betaTranslateTargetLang: 'en' } });
   const langBatchReply = await langBatchPromise;
   assert.equal(langBatchReply.ok, false);
   assert.equal(langBatchReply.aborted, true);
@@ -457,7 +457,7 @@ test('The long-paste binding saves lossless files inside PowerTools data with th
   assert.equal(await sendBinding('__agyPowertoolsHost', pasteMethod, { base64: 'dGVzdA==' }), undefined);
   assert.equal(await sendBinding(pasteBinding, 'file.path', { uri: pathToFileURL(localFile).href }), undefined);
   for (const invalid of ['', 'invalid!', 'YQ', 'YQ=\n', 'YR==', 'YWJ=']) {
-    assert.match((await sendBinding(pasteBinding, pasteMethod, { base64: invalid })).error, /无效/);
+    assert.match((await sendBinding(pasteBinding, pasteMethod, { base64: invalid })).error, /無效/);
   }
   const dir = join(dataDir, 'pasted-text');
   const file = await sendBinding(pasteBinding, pasteMethod, { base64, path: localFile });
@@ -469,7 +469,7 @@ test('The long-paste binding saves lossless files inside PowerTools data with th
   assert.equal(readFileSync(localFile, 'utf8'), 'sample');
 
   settings.pasteCollapse = false;
-  assert.match((await sendBinding(pasteBinding, pasteMethod, { base64: 'dGVzdA==' })).error, /长文本粘贴已关闭/);
+  assert.match((await sendBinding(pasteBinding, pasteMethod, { base64: 'dGVzdA==' })).error, /長文本貼上已關閉/);
 });
 
 test('Saving pasted text prunes stale files and removes the oldest fresh files first when over budget', async t => {
@@ -512,7 +512,7 @@ test('Saving pasted text rejects a linked destination directory', async t => {
   mkdirSync(target);
   symlinkSync(target, join(dataDir, 'pasted-text'), 'junction');
 
-  assert.match((await sendBinding(pasteBinding, pasteMethod, { base64: 'dGVzdA==' })).error, /目录无效/);
+  assert.match((await sendBinding(pasteBinding, pasteMethod, { base64: 'dGVzdA==' })).error, /目錄無效/);
   assert.deepEqual(readdirSync(target), []);
 });
 
@@ -808,7 +808,7 @@ test('previous account RPC permits only explicit recovery from a signed-out auth
   const first = rpc('accounts.restorePrevious', undefined, { accountId: account.id });
   await Promise.race([started.promise, first.then(result => assert.fail(JSON.stringify(result)))]);
   try {
-    assert.match((await rpc('accounts.restorePrevious', undefined, { accountId: account.id })).error, /正在切换账号/);
+    assert.match((await rpc('accounts.restorePrevious', undefined, { accountId: account.id })).error, /正在切換帳號/);
   } finally {
     pending.resolve({ ok: true });
   }
@@ -1097,17 +1097,17 @@ test('startNativeIntegration compacts state RPC replies and serves turn.toolDeta
   assert.match(details.toolGroups[0].items[0].outputPreview, /readme text/);
 
   const badId = await rpc('turn.toolDetails', undefined, { conversationId: '../bad', stepIndexStart: 0 });
-  assert.match(badId.error, /无效的会话 ID/);
+  assert.match(badId.error, /無效的會話 ID/);
   const badStep = await rpc('turn.toolDetails', undefined, { conversationId: cid, stepIndexStart: -5 });
-  assert.match(badStep.error, /无效的轮次起始索引/);
+  assert.match(badStep.error, /無效的輪次起始索引/);
   const nullStep = await rpc('turn.toolDetails', undefined, { conversationId: cid, stepIndexStart: null });
-  assert.match(nullStep.error, /无效的轮次起始索引/);
+  assert.match(nullStep.error, /無效的輪次起始索引/);
   const emptyStep = await rpc('turn.toolDetails', undefined, { conversationId: cid, stepIndexStart: '' });
-  assert.match(emptyStep.error, /无效的轮次起始索引/);
+  assert.match(emptyStep.error, /無效的輪次起始索引/);
   const boolStep = await rpc('turn.toolDetails', undefined, { conversationId: cid, stepIndexStart: false });
-  assert.match(boolStep.error, /无效的轮次起始索引/);
+  assert.match(boolStep.error, /無效的輪次起始索引/);
   const floatStep = await rpc('turn.toolDetails', undefined, { conversationId: cid, stepIndexStart: 1.5 });
-  assert.match(floatStep.error, /无效的轮次起始索引/);
+  assert.match(floatStep.error, /無效的輪次起始索引/);
 
   const remoteCalls = [];
   const remoteStateCalls = [];
@@ -1159,13 +1159,13 @@ test('Issue #427: file.revealUri verifies local file existence and safety checks
   });
 
   const missing = await rpc('file.revealUri', pathToFileURL(`${localFile}.missing`).href);
-  assert.match(missing.error, /文件或文件夹不存在/);
+  assert.match(missing.error, /檔案或資料夾不存在/);
 
   const badProto = await rpc('file.revealUri', 'https://example.com/file.txt');
-  assert.match(badProto.error, /仅支持本地文件链接/);
+  assert.match(badProto.error, /僅支援本機檔案連結/);
 
   const publicIp = await rpc('file.revealUri', 'file://8.8.8.8/share/file.txt');
-  assert.match(publicIp.error, /仅支持本机或局域网文件路径/);
+  assert.match(publicIp.error, /僅支援本機或局域網檔案路徑/);
 
   const { rpc: sshRpc } = await startHost(t, {
     platform: 'linux',
@@ -1177,7 +1177,7 @@ test('Issue #427: file.revealUri verifies local file existence and safety checks
     settings: { fileContextMenu: false },
     evaluateProbe: () => ({ result: { value: { isHub: true } } })
   });
-  assert.match((await disabledRpc('file.revealUri')).error, /文件右键菜单已关闭/);
+  assert.match((await disabledRpc('file.revealUri')).error, /檔案右鍵選單已關閉/);
 });
 
 test('Issue #470: settings.set/reset/import broadcasts syncSettings to all Hub windows and updates Swarm new-document script', async t => {
@@ -1262,16 +1262,16 @@ test('Issue #470: settings.set/reset/import broadcasts syncSettings to all Hub w
 
   assert.equal(swarmAddedScripts.length, 1);
   const initialSwarmScriptId = swarmAddedScripts[0].identifier;
-  assert.match(swarmAddedScripts[0].source, /globalThis\.__agyLocalization\?\.apply\("zh-CN",false\)/);
+  assert.match(swarmAddedScripts[0].source, /globalThis\.__agyLocalization\?\.apply\("zh-TW",false\)/);
 
   // 1. settings.set updates hub-2 (on "/") via syncSettings AND replaces Swarm's Page.addScriptToEvaluateOnNewDocument
   hub2Evals.length = 0;
   swarmEvals.length = 0;
-  await rpcHub1('settings.set', { settings: { language: 'zh-CN', localizeHostUi: false } });
+  await rpcHub1('settings.set', { settings: { language: 'zh-TW', localizeHostUi: false } });
   await new Promise(r => setTimeout(r, 20));
 
   assert.ok(
-    hub2Evals.some(expr => expr.includes('globalThis.__agyPowertools?.syncSettings?.({"enabled":true,"language":"zh-CN","localizeHostUi":false})')),
+    hub2Evals.some(expr => expr.includes('globalThis.__agyPowertools?.syncSettings?.({"enabled":true,"language":"zh-TW","localizeHostUi":false})')),
     'Second Hub window on "/" must receive syncSettings broadcast'
   );
   assert.ok(
@@ -1297,13 +1297,13 @@ test('Issue #470: settings.set/reset/import broadcasts syncSettings to all Hub w
   assert.match(swarmAddedScripts[2].source, new RegExp(`globalThis\\.__agyLocalization\\?\\.apply\\(${JSON.stringify(defaultLang)},false\\)`));
   assert.ok(swarmRemovedScripts.includes(prevSwarmId));
 
-  // 3. settings.import with localizeHostUi=false broadcasts to hub-2 and updates Swarm's reload script
+  // 3. settings.import with localizeHostUi=false (including legacy zh-CN migration) broadcasts to hub-2 and updates Swarm's reload script
   hub2Evals.length = 0;
   const beforeImportSwarmId = swarmAddedScripts[2].identifier;
-  await rpcHub1('settings.import', { payload: exportSettingsPayload({ language: 'ja', localizeHostUi: false }) });
+  await rpcHub1('settings.import', { payload: exportSettingsPayload({ language: 'zh-CN', localizeHostUi: false }) });
   await new Promise(r => setTimeout(r, 20));
   assert.ok(
-    hub2Evals.some(expr => expr.includes('globalThis.__agyPowertools?.syncSettings?.({"enabled":true,"language":"ja","localizeHostUi":false})')),
+    hub2Evals.some(expr => expr.includes('globalThis.__agyPowertools?.syncSettings?.({"enabled":true,"language":"zh-TW","localizeHostUi":false})')),
     'settings.import must broadcast imported language + localizeHostUi to second Hub window'
   );
   assert.equal(swarmAddedScripts.length, 4);

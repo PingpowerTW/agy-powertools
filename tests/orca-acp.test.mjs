@@ -246,7 +246,7 @@ test('Orca ACP settings default to false, validate booleans, and round-trip port
   assert.equal(DEFAULT_SETTINGS.includeOrcaAcp, false);
   assert.equal(store.get().includeOrcaAcp, false);
 
-  assert.throws(() => store.set({ includeOrcaAcp: 'yes' }), /设置/);
+  assert.throws(() => store.set({ includeOrcaAcp: 'yes' }), /設定/);
   store.set({ includeOrcaAcp: true });
   assert.equal(createSettingsStore(dir).get().includeOrcaAcp, true);
 

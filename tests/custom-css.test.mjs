@@ -155,7 +155,7 @@ function makePanelsHarness({ lang = 'zh-CN', initialOptions = {}, envOverrides =
     __agyToZhTw: toZhTw,
     __agyI18n: {
       t: s => s,
-      uiText: (zh, en, l) => l === 'en' ? en : l === 'zh-TW' ? toZhTw(zh) : l === 'zh-CN' ? zh : en
+      uiText: (zh, en, l) => l === 'en' || !/^zh(?:[-_]|$)/i.test(String(l || '')) ? en : toZhTw(zh)
     },
     setTimeout: () => 1, clearTimeout() {}
   });
@@ -909,12 +909,12 @@ test('native-host single-layer theme RPCs (get/set/createTheme/deleteTheme/reset
   }
 });
 
-test('CustomCssSetting renders streamlined 3-row UI and formats Copy Agent prompt for zh-CN, zh-TW, and non-Chinese locales', async () => {
+test('CustomCssSetting renders streamlined 3-row UI and formats Copy Agent prompt for zh-TW, zh-CN alias, and non-Chinese locales', async () => {
   for (const [lang, expectedCopyBtn, expectedAgentBtn, expectedPromptCheck] of [
-    ['zh-CN', '复制路径', '复制 Agent 提示词', text => text.includes('请帮我通过编辑') && text.includes('/tmp/custom.css') && text.includes('[data-agy-management-page]') && text.includes('body[data-agy-theme]') && text.includes('--onyx-frame')],
+    ['zh-CN', '複製路徑', '複製 Agent 提示詞', text => text.includes('請幫我透過編輯') && text.includes('/tmp/custom.css') && text.includes('[data-agy-management-page]') && text.includes('body[data-agy-theme]') && text.includes('--onyx-frame')],
     ['zh-TW', '複製路徑', '複製 Agent 提示詞', text => text.includes('請幫我透過編輯') && text.includes('氣泡') && text.includes('遮擋') && text.includes('約 4 秒') && text.includes('[data-agy-management-page]') && text.includes('--onyx-frame')],
     ['en', 'Copy path', 'Copy Agent prompt', text => text.includes('Help me customize my Antigravity UI') && text.includes('/tmp/custom.css') && text.includes('[data-agy-management-page]') && text.includes('body[data-agy-theme]') && text.includes('--onyx-frame')],
-    ['de', 'Copy path', 'Copy Agent prompt', text => text.includes('Help me customize my Antigravity UI') && !text.includes('请帮我') && text.includes('[data-agy-management-page]') && text.includes('--onyx-frame')]
+    ['de', 'Copy path', 'Copy Agent prompt', text => text.includes('Help me customize my Antigravity UI') && !text.includes('請幫我') && text.includes('[data-agy-management-page]') && text.includes('--onyx-frame')]
   ]) {
     let copied = '';
     const h = makePanelsHarness({
@@ -996,14 +996,14 @@ test('CustomCssSetting supports WYSIWYG theme switching, per-theme unsaved draft
       let tree = h.render();
       const trigger = h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-theme-select')[0];
       assert.ok(trigger);
-      assert.equal(h.collectText(trigger), '默认');
+      assert.equal(h.collectText(trigger), '預設');
       const themeOpts = h.findNodes(tree, n => String(n.props?.['data-testid'] || '').startsWith('agy-custom-css-theme-select-'));
       assert.deepEqual(
         themeOpts.map(o => [o.props['data-testid'], h.collectText(o)]),
         [
-          ['agy-custom-css-theme-select-default', '默认'],
-          ['agy-custom-css-theme-select-warm-paper', '暖纸书卷'],
-          ['agy-custom-css-theme-select-morandi', '莫兰迪矿物'],
+          ['agy-custom-css-theme-select-default', '預設'],
+          ['agy-custom-css-theme-select-warm-paper', '暖紙書卷'],
+          ['agy-custom-css-theme-select-morandi', '莫蘭迪礦物'],
           ['agy-custom-css-theme-select-pixel-mascots', '像素三玩偶']
         ]
       );
@@ -1022,7 +1022,7 @@ test('CustomCssSetting supports WYSIWYG theme switching, per-theme unsaved draft
       h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-theme-select-warm-paper')[0].props.onClick();
       await new Promise(r => setImmediate(r));
       tree = h.render();
-      assert.equal(h.collectText(h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-theme-select')[0]), '暖纸书卷');
+      assert.equal(h.collectText(h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-theme-select')[0]), '暖紙書卷');
       assert.equal(h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-textarea')[0].props.value, BUILTIN_CSS_THEMES['warm-paper'].css);
       assert.equal(h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-reset-theme').length, 0, 'Unmodified preset hides Reset preset');
       assert.equal(h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-clear').length, 0, 'Built-in preset hides Clear');
@@ -1049,7 +1049,7 @@ test('CustomCssSetting supports WYSIWYG theme switching, per-theme unsaved draft
       h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-save')[0].props.onClick();
       await new Promise(r => setImmediate(r));
       tree = h.render();
-      assert.equal(h.collectText(h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-save')[0]), '已保存');
+      assert.equal(h.collectText(h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-save')[0]), '已儲存');
       assert.equal(h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-modified').length, 1);
       assert.equal(h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-reset-theme').length, 1);
 
@@ -1079,17 +1079,17 @@ test('CustomCssSetting supports WYSIWYG theme switching, per-theme unsaved draft
       assert.equal(h.collectText(h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-theme-select')[0]), '深夜护眼');
       assert.equal(h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-textarea')[0].props.value, '/* 深夜护眼 */\n');
 
-      // 6. User custom theme shows 2-click Delete confirm (删除 -> 确认删除 -> switches back to 默认)
+      // 6. User custom theme shows 2-click Delete confirm (刪除 -> 確認刪除 -> switches back to 預設)
       const delBtn1 = h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-delete-theme')[0];
-      assert.equal(h.collectText(delBtn1), '删除');
+      assert.equal(h.collectText(delBtn1), '刪除');
       delBtn1.props.onClick();
       tree = h.render();
       const delBtn2 = h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-delete-theme')[0];
-      assert.equal(h.collectText(delBtn2), '确认删除');
+      assert.equal(h.collectText(delBtn2), '確認刪除');
       delBtn2.props.onClick();
       await new Promise(r => setImmediate(r));
       tree = h.render();
-      assert.equal(h.collectText(h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-theme-select')[0]), '默认');
+      assert.equal(h.collectText(h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-theme-select')[0]), '預設');
       assert.equal(h.findNodes(tree, n => n.props?.['data-testid'] === 'agy-custom-css-delete-theme').length, 0);
       assert.doesNotMatch(h.collectText(tree), /[\u00b7\u2022\u2027\u30fb]/);
     } finally {

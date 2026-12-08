@@ -46,7 +46,7 @@ test('local HTML preview is opt-in and portable', t => {
   const settings = createSettingsStore(directory);
   assert.equal(DEFAULT_SETTINGS.localHtmlPreview, false);
   assert.equal(settings.get().localHtmlPreview, false);
-  assert.throws(() => settings.set({ localHtmlPreview: 'true' }), /设置/);
+  assert.throws(() => settings.set({ localHtmlPreview: 'true' }), /設定/);
   settings.set({ localHtmlPreview: true });
   assert.equal(createSettingsStore(directory).get().localHtmlPreview, true);
   const exported = exportSettingsPayload(settings.get());
@@ -71,7 +71,7 @@ test('settings persist, merge safely, and reject unknown options without changin
     for (const weight of ['400',200,null,true]) assert.throws(()=>store.set({customFontWeight:weight}));
     const fontBefore = readFileSync(join(directory, 'settings.json'), 'utf8');
     for (const customFont of [null, true, 123, 'x'.repeat(129), 'Maple\nMono', 'Maple\u0000Mono', ...[';', '{', '}', '\\', '<', '>', '\u0085'].map(c => 'Font' + c)]) {
-      assert.throws(() => store.set({ customFont }), /设置/);
+      assert.throws(() => store.set({ customFont }), /設定/);
       assert.equal(readFileSync(join(directory, 'settings.json'), 'utf8'), fontBefore);
     }
     store.set({ customFont: '' });
@@ -93,7 +93,7 @@ test('settings persist, merge safely, and reject unknown options without changin
     store.set({ overviewCodexQuota: true });
     assert.equal(store.get().overviewQuota, false);
     assert.equal(sanitizeImportedSettings(exportSettingsPayload(store.get())).patch.overviewCodexQuota, true);
-    assert.throws(() => store.set({ overviewCodexQuota: 'true' }), /设置选项无效/);
+    assert.throws(() => store.set({ overviewCodexQuota: 'true' }), /設定選項無效/);
     assert.equal(DEFAULT_SETTINGS.pinOverview, false);
     assert.equal(store.get().pinOverview, false);
     store.set({ pinOverview: true });
@@ -259,7 +259,7 @@ test('settings persist, merge safely, and reject unknown options without changin
     store.set({contextLimit:256000});assert.equal(store.get().contextLimit,256000);
     store.set({contextLimit:0});assert.equal(store.get().contextLimit,0);
     const before = readFileSync(join(directory, 'settings.json'), 'utf8');
-    for (const value of [{ compact: 'false' }, { pinOverview: 'yes' }, { pinOverview: 1 }, { turnMeta: 'yes' }, { userBubbleTint: 'yes' }, { userBubblePreset: 'neon' }, { userBubbleColor: 'red' }, { userBubbleColor: '#123;color:red' }, { userBubbleStrength: 5 }, { userBubbleStrength: 105 }, { userBubbleStrength: 20.5 }, { sidebarFolderDrop: 'yes' }, { sidebarFolderDropPin: 'yes' }, { composerQuotaWindow: '1d' }, { composerQuotaWindow: true }, { composerQuotaHaloWindow: '1d' }, { composerQuotaHaloTone: 'neon' }, { composerIndicatorTone: 'mono' }, { composerIndicatorCompact: 'yes' }, { composerQuota: 1 }, { composerWorkingBeamSpeed: 20 }, { composerWorkingBeamSpeed: 205 }, { composerWorkingBeamSpeed: 100.5 }, { composerWorkingBeamSpeed: '100' }, { composerWorkingBeamThickness: 20 }, { composerWorkingBeamThickness: 205 }, { composerWorkingBeamThickness: 100.5 }, { composerWorkingBeamThickness: '100' }, { sidebarRunningBeam: 'yes' }, { sidebarRunningBeamPalette: 'quota' }, { sidebarRunningBeamStyle: 'pulse' }, { sidebarRunningBeamStyle: 'orbit' }, { sidebarRunningBeamStyle: 123 }, { sidebarRunningBeamSpeed: 20 }, { sidebarRunningBeamSpeed: 205 }, { sidebarRunningBeamSpeed: 100.5 }, { sidebarRunningBeamSpeed: '100' }, { sidebarHideNativeSpinner: 1 }, { sidebarRunningGroup: 'on' }, { sidebarRunningGroupKeepUnread: 'on' }, { unknown: true }, { toString: false }, {language:'invalid'}, {overviewRange:'custom'}, {overviewRange:'invalid'}, {pricingMode:'batch'}, {pricingMode:true}, {tokenUnit:'metric'}, {tokenUnit:1}, {currency:'ZZZ'}, {currency:'cny'}, {cnyRate:7.2}, {accountViewMode:'grid'}, {accountQuotaWindow:'1h'}, {hideClaudeQuota:'yes'}, {proxyUrl:'ftp://127.0.0.1:21'}, {proxyUrl:'http://127.0.0.1:7897;calc'}, {proxyBypass:'localhost"bad'}, {contextLimit:999999}, []]) assert.throws(() => store.set(value), /设置/);
+    for (const value of [{ compact: 'false' }, { pinOverview: 'yes' }, { pinOverview: 1 }, { turnMeta: 'yes' }, { userBubbleTint: 'yes' }, { userBubblePreset: 'neon' }, { userBubbleColor: 'red' }, { userBubbleColor: '#123;color:red' }, { userBubbleStrength: 5 }, { userBubbleStrength: 105 }, { userBubbleStrength: 20.5 }, { sidebarFolderDrop: 'yes' }, { sidebarFolderDropPin: 'yes' }, { composerQuotaWindow: '1d' }, { composerQuotaWindow: true }, { composerQuotaHaloWindow: '1d' }, { composerQuotaHaloTone: 'neon' }, { composerIndicatorTone: 'mono' }, { composerIndicatorCompact: 'yes' }, { composerQuota: 1 }, { composerWorkingBeamSpeed: 20 }, { composerWorkingBeamSpeed: 205 }, { composerWorkingBeamSpeed: 100.5 }, { composerWorkingBeamSpeed: '100' }, { composerWorkingBeamThickness: 20 }, { composerWorkingBeamThickness: 205 }, { composerWorkingBeamThickness: 100.5 }, { composerWorkingBeamThickness: '100' }, { sidebarRunningBeam: 'yes' }, { sidebarRunningBeamPalette: 'quota' }, { sidebarRunningBeamStyle: 'pulse' }, { sidebarRunningBeamStyle: 'orbit' }, { sidebarRunningBeamStyle: 123 }, { sidebarRunningBeamSpeed: 20 }, { sidebarRunningBeamSpeed: 205 }, { sidebarRunningBeamSpeed: 100.5 }, { sidebarRunningBeamSpeed: '100' }, { sidebarHideNativeSpinner: 1 }, { sidebarRunningGroup: 'on' }, { sidebarRunningGroupKeepUnread: 'on' }, { unknown: true }, { toString: false }, {language:'invalid'}, {overviewRange:'custom'}, {overviewRange:'invalid'}, {pricingMode:'batch'}, {pricingMode:true}, {tokenUnit:'metric'}, {tokenUnit:1}, {currency:'ZZZ'}, {currency:'cny'}, {cnyRate:7.2}, {accountViewMode:'grid'}, {accountQuotaWindow:'1h'}, {hideClaudeQuota:'yes'}, {proxyUrl:'ftp://127.0.0.1:21'}, {proxyUrl:'http://127.0.0.1:7897;calc'}, {proxyBypass:'localhost"bad'}, {contextLimit:999999}, []]) assert.throws(() => store.set(value), /設定/);
     assert.equal(readFileSync(join(directory, 'settings.json'), 'utf8'), before);
     store.set(DEFAULT_SETTINGS); assert.deepEqual(store.get(), DEFAULT_SETTINGS);
     store.set({ compact: false, language: DEFAULT_SETTINGS.language === 'en' ? 'zh-CN' : 'en' });
@@ -268,42 +268,41 @@ test('settings persist, merge safely, and reject unknown options without changin
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });
 
-test('detectSystemLanguage selects zh-CN, zh-TW, or en across BCP-47 and POSIX underscore locales (Issue #69)', () => {
-  assert.equal(detectSystemLanguage({ locale: 'zh-CN', env: {} }), 'zh-CN');
-  assert.equal(detectSystemLanguage({ locale: 'zh-Hans-SG', env: {} }), 'zh-CN');
+test('detectSystemLanguage selects zh-TW or en across BCP-47 and POSIX underscore locales (Issue #69)', () => {
+  assert.equal(detectSystemLanguage({ locale: 'zh-CN', env: {} }), 'zh-TW');
+  assert.equal(detectSystemLanguage({ locale: 'zh-Hans-SG', env: {} }), 'zh-TW');
   assert.equal(detectSystemLanguage({ locale: 'zh-TW', env: {} }), 'zh-TW');
   assert.equal(detectSystemLanguage({ locale: 'zh-Hant-HK', env: {} }), 'zh-TW');
   assert.equal(detectSystemLanguage({ locale: 'en-US', env: {} }), 'en');
-  assert.equal(detectSystemLanguage({ locale: 'tr-TR', env: {} }), 'tr');
+  assert.equal(detectSystemLanguage({ locale: 'tr-TR', env: {} }), 'en');
   assert.equal(detectSystemLanguage({ locale: 'it-IT', env: {} }), 'en');
   assert.equal(detectSystemLanguage({ locale: '', env: { LANG: 'en_GB.UTF-8' } }), 'en');
   assert.equal(detectSystemLanguage({ locale: '', env: { LC_ALL: 'zh_TW.UTF-8' } }), 'zh-TW');
-  assert.equal(detectSystemLanguage({ locale: '', env: { LANG: 'zh_CN.UTF-8' } }), 'zh-CN');
-  assert.equal(detectSystemLanguage({ locale: '', env: { LANG: 'zh_SG.UTF-8' } }), 'zh-CN');
+  assert.equal(detectSystemLanguage({ locale: '', env: { LANG: 'zh_CN.UTF-8' } }), 'zh-TW');
+  assert.equal(detectSystemLanguage({ locale: '', env: { LANG: 'zh_SG.UTF-8' } }), 'zh-TW');
   assert.equal(detectSystemLanguage({ locale: '', env: { LC_ALL: 'zh_HK.UTF-8' } }), 'zh-TW');
   assert.equal(detectSystemLanguage({ locale: '', env: { LC_ALL: 'zh_MO.UTF-8' } }), 'zh-TW');
-  assert.equal(detectSystemLanguage({ locale: 'C.UTF-8', env: { LANG: 'zh_CN.UTF-8' } }), 'zh-CN');
+  assert.equal(detectSystemLanguage({ locale: 'C.UTF-8', env: { LANG: 'zh_CN.UTF-8' } }), 'zh-TW');
 });
 
-test('all thirteen locale tags and POSIX locale names persist across settings stores', () => {
+test('only zh-TW and en persist and legacy zh-CN migrates automatically to zh-TW', () => {
   const dir = mkdtempSync(join(tmpdir(), 'agy-locales-'));
   try {
+    assert.deepEqual([...SUPPORTED_LANGUAGES], ['zh-TW', 'en']);
     const store = createSettingsStore(dir);
-    for (const [tag, language] of Object.entries({'zh-CN':'zh-CN','zh-TW':'zh-TW','en-GB':'en','fr-FR':'fr','ja-JP':'ja','ko-KR':'ko','de-DE':'de','es-ES':'es','ru-RU':'ru','vi-VN':'vi','pt-BR':'pt-BR','tr-TR':'tr','th-TH':'th'})) {
-      assert.equal(detectSystemLanguage({locale:tag}), language);
-      assert.equal(detectSystemLanguage({env:{LC_MESSAGES:tag.replace('-', '_')+'.UTF-8'}}), language);
-      store.set({language});
+    for (const [tag, language] of Object.entries({ 'zh-CN': 'zh-TW', 'zh-TW': 'zh-TW', 'en-GB': 'en', 'fr-FR': 'en', 'ja-JP': 'en' })) {
+      assert.equal(detectSystemLanguage({ locale: tag }), language);
+      assert.equal(detectSystemLanguage({ env: { LC_MESSAGES: tag.replace('-', '_') + '.UTF-8' } }), language);
+      store.set({ language });
       assert.equal(createSettingsStore(dir).get().language, language);
     }
-    assert.equal(detectSystemLanguage({locale:'pt'}), 'pt-BR');
-    assert.equal(detectSystemLanguage({locale:'pt-PT'}), 'pt-BR');
-    assert.equal(detectSystemLanguage({env:{LANG:'pt_BR.UTF-8'}}), 'pt-BR');
-    assert.equal(detectSystemLanguage({locale:'tr'}), 'tr');
-    assert.equal(detectSystemLanguage({env:{LANG:'tr_TR.UTF-8'}}), 'tr');
-    assert.equal(detectSystemLanguage({locale:'th'}), 'th');
-    assert.equal(detectSystemLanguage({env:{LANG:'th_TH.UTF-8'}}), 'th');
-    assert.equal(detectSystemLanguage({locale:'it_IT.UTF-8'}), 'en');
-  } finally { rmSync(dir, {recursive:true, force:true}); }
+    assert.equal(detectSystemLanguage({ locale: 'it_IT.UTF-8' }), 'en');
+    // Legacy persisted zh-CN auto-migrates to zh-TW on load
+    writeFileSync(join(dir, 'settings.json'), JSON.stringify({ language: 'zh-CN', betaTranslateTargetLang: 'zh-CN' }), 'utf8');
+    const migrated = createSettingsStore(dir).get();
+    assert.equal(migrated.language, 'zh-TW');
+    assert.equal(migrated.betaTranslateTargetLang, 'zh-TW');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('stripProxyUrlCredentials and exportSettingsPayload strip proxy auth and exclude non-portable keys (Issue #88)', () => {
@@ -420,11 +419,10 @@ test('sanitizeImportedSettings validates envelope, strips proxy credentials, ski
   });
   const res = sanitizeImportedSettings(rawJson);
   assert.equal(res.strippedProxyAuth, true);
-  assert.equal(res.appliedCount, 6);
-  assert.deepEqual(res.importedKeys.sort(), ['compact', 'customFont', 'language', 'proxyBypass', 'proxyUrl', 'userBubbleColor']);
+  assert.equal(res.appliedCount, 5);
+  assert.deepEqual(res.importedKeys.sort(), ['compact', 'customFont', 'proxyBypass', 'proxyUrl', 'userBubbleColor']);
   assert.deepEqual(res.patch, {
     compact: false,
-    language: 'ja',
     customFont: 'Fira Code',
     userBubbleColor: '#1A2B3C',
     proxyUrl: 'socks5://127.0.0.1:1080',
@@ -436,9 +434,18 @@ test('sanitizeImportedSettings validates envelope, strips proxy credentials, ski
     'customFontWeight',
     'enabled',
     'futureSettingV99',
+    'language',
     'multiAccount',
     'userBubbleStrength'
   ]);
+  // Legacy zh-CN/zh-Hans aliases still normalize to zh-TW on import
+  const legacyZhRes = sanitizeImportedSettings(JSON.stringify({
+    format: SETTINGS_EXPORT_FORMAT,
+    schemaVersion: 1,
+    settings: { language: 'zh-CN' }
+  }));
+  assert.equal(legacyZhRes.appliedCount, 1);
+  assert.deepEqual(legacyZhRes.patch, { language: 'zh-TW' });
 
   // 2. Plain object input also accepted; invalid proxyUrl with creds is skipped and does not falsely set strippedProxyAuth
   const objRes = sanitizeImportedSettings({
@@ -586,7 +593,7 @@ test('native-host settings.export and settings.import RPCs strip proxy credentia
           autoSwitchAccount: false,
           compact: true,
           customFont: 'Maple Mono',
-          language: 'fr',
+          language: 'zh-CN',
           proxyUrl: 'http://bob:pw@127.0.0.1:8888',
           unknownFutureFlag: true
         }
@@ -602,13 +609,13 @@ test('native-host settings.export and settings.import RPCs strip proxy credentia
     assert.equal(imported.settings.autoSwitchAccount, true);
     assert.equal(imported.settings.compact, true);
     assert.equal(imported.settings.customFont, 'Maple Mono');
-    assert.equal(imported.settings.language, 'fr');
+    assert.equal(imported.settings.language, 'zh-TW');
     assert.equal(imported.settings.proxyUrl, 'http://127.0.0.1:8888');
 
     // Verify atomic persistence on disk
     const persisted = JSON.parse(readFileSync(join(dataDir, 'settings.json'), 'utf8'));
     assert.equal(persisted.customFont, 'Maple Mono');
-    assert.equal(persisted.language, 'fr');
+    assert.equal(persisted.language, 'zh-TW');
     assert.equal(persisted.proxyUrl, 'http://127.0.0.1:8888');
     assert.equal(persisted.multiAccount, true);
 
@@ -672,10 +679,10 @@ test('multi-device sync settings validate, normalize SSH hosts, and keep local-o
     assert.equal(updated.syncPrivacyMode, true);
     assert.equal(updated.syncSharedQuotaPool, true);
 
-    assert.throws(() => store.set({ syncSshHosts: '-oProxyCommand=calc' }), /设置选项无效/);
-    assert.throws(() => store.set({ syncSshHosts: 'nas;rm -rf /' }), /设置选项无效/);
-    assert.throws(() => store.set({ syncDir: 'bad\npath' }), /设置选项无效/);
-    assert.throws(() => store.set({ syncSharedQuotaPool: 'yes' }), /设置选项无效/);
+    assert.throws(() => store.set({ syncSshHosts: '-oProxyCommand=calc' }), /設定選項無效/);
+    assert.throws(() => store.set({ syncSshHosts: 'nas;rm -rf /' }), /設定選項無效/);
+    assert.throws(() => store.set({ syncDir: 'bad\npath' }), /設定選項無效/);
+    assert.throws(() => store.set({ syncSharedQuotaPool: 'yes' }), /設定選項無效/);
 
     const exported = exportSettingsPayload(store.get());
     for (const localKey of ['syncEnabled', 'syncDir', 'syncDeviceName', 'syncSshHosts']) {
@@ -733,8 +740,8 @@ test('Beta AI settings default off, validate provider::model refs, and keep outb
   assert.equal(DEFAULT_SETTINGS.betaThinkingTrigger, 'auto');
   assert.equal(NON_PORTABLE_SETTING_KEYS.has('betaTranslateTargetLang'), false);
 
-  assert.equal(resolveTranslateTargetLang({ language: 'zh-CN', betaTranslateTargetLang: '' }), 'zh-CN');
-  assert.equal(resolveTranslateTargetLang({ language: 'zh-CN', betaTranslateTargetLang: 'ja' }), 'ja');
+  assert.equal(resolveTranslateTargetLang({ language: 'zh-CN', betaTranslateTargetLang: '' }), 'zh-TW');
+  assert.equal(resolveTranslateTargetLang({ language: 'zh-TW', betaTranslateTargetLang: 'en' }), 'en');
   assert.equal(resolveTranslateTargetLang({ language: 'en', betaTranslateTargetLang: 'invalid' }), 'en');
   assert.equal(resolveTranslateTargetLang({}), DEFAULT_SETTINGS.language);
   assert.equal(DEFAULT_SETTINGS.betaComposerPredict, false);
@@ -765,7 +772,7 @@ test('Beta AI settings default off, validate provider::model refs, and keep outb
       betaThinkingTranslate: true,
       betaActivityTranslate: true,
       betaThinkingEngine: 'ai',
-      betaTranslateTargetLang: 'ja',
+      betaTranslateTargetLang: 'en',
       betaThinkingDisplay: 'bilingual',
       betaThinkingTrigger: 'manual',
       betaComposerPredict: true,
@@ -777,12 +784,12 @@ test('Beta AI settings default off, validate provider::model refs, and keep outb
     assert.equal(saved.betaThinkingTranslate, true);
     assert.equal(saved.betaActivityTranslate, true);
     assert.equal(saved.betaThinkingEngine, 'ai');
-    assert.equal(saved.betaTranslateTargetLang, 'ja');
+    assert.equal(saved.betaTranslateTargetLang, 'en');
     assert.equal(saved.betaThinkingDisplay, 'bilingual');
     for (const lang of ['', ...SUPPORTED_LANGUAGES]) {
       assert.equal(store.set({ betaTranslateTargetLang: lang }).betaTranslateTargetLang, lang);
     }
-    store.set({ betaTranslateTargetLang: 'ja' });
+    store.set({ betaTranslateTargetLang: 'en' });
     assert.equal(saved.betaThinkingTrigger, 'manual');
     assert.equal(saved.betaComposerPredict, true);
     assert.equal(saved.betaAiModel, longRef);
@@ -819,7 +826,7 @@ test('Beta AI settings default off, validate provider::model refs, and keep outb
       { betaAiTranslateModel: 'bad\u0000model' },
       { betaAiPredictModel: 42 }
     ]) {
-      assert.throws(() => store.set(bad), /设置/, `expected throw for ${JSON.stringify(bad)}`);
+      assert.throws(() => store.set(bad), /設定/, `expected throw for ${JSON.stringify(bad)}`);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -843,7 +850,7 @@ test('Beta AI settings default off, validate provider::model refs, and keep outb
       assert.equal(Object.hasOwn(exported.settings, key), false, `exported settings must exclude ${key}`);
     }
     assert.equal(exported.settings.betaThinkingEngine, 'ai');
-    assert.equal(exported.settings.betaTranslateTargetLang, 'ja');
+    assert.equal(exported.settings.betaTranslateTargetLang, 'en');
     assert.equal(exported.settings.betaThinkingDisplay, 'bilingual');
     assert.equal(exported.settings.betaThinkingTrigger, 'manual');
 
@@ -918,7 +925,7 @@ test('Issue #135 pasteCollapse settings default safely, clamp finite thresholds 
       { pasteCollapseThreshold: null },
       { pasteCollapseThreshold: true }
     ]) {
-      assert.throws(() => store.set(bad), /设置/, `expected throw for ${JSON.stringify(bad)}`);
+      assert.throws(() => store.set(bad), /設定/, `expected throw for ${JSON.stringify(bad)}`);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1165,7 +1172,7 @@ test('External subagent settings default safely, validate externalCodexEffort an
       { externalReasoningEffort: 'high' },
       { externalReviewTargets: ['cli::codex'] }
     ]) {
-      assert.throws(() => store.set(bad), /设置/, `expected rejection for ${JSON.stringify(bad)}`);
+      assert.throws(() => store.set(bad), /設定/, `expected rejection for ${JSON.stringify(bad)}`);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1216,7 +1223,7 @@ test('sidebarRunningGroupKeepUnread defaults off, validates booleans, and stays 
       { sidebarRunningGroupKeepUnread: 1 },
       { sidebarRunningGroupKeepUnread: null }
     ]) {
-      assert.throws(() => store.set(bad), /设置/, `expected throw for ${JSON.stringify(bad)}`);
+      assert.throws(() => store.set(bad), /設定/, `expected throw for ${JSON.stringify(bad)}`);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1260,7 +1267,7 @@ test('betaSidebarTitleTranslate defaults off, validates booleans, and stays non-
       { betaSidebarTitleTranslate: 1 },
       { betaSidebarTitleTranslate: null }
     ]) {
-      assert.throws(() => store.set(bad), /设置/, `expected throw for ${JSON.stringify(bad)}`);
+      assert.throws(() => store.set(bad), /設定/, `expected throw for ${JSON.stringify(bad)}`);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1328,7 +1335,7 @@ test('autoAllow settings validate cleanly and keep autoAllow strictly non-portab
       { autoAllowScope: '' },
       { autoAllowScope: 1 }
     ]) {
-      assert.throws(() => store.set(bad), /设置/, `expected throw for ${JSON.stringify(bad)}`);
+      assert.throws(() => store.set(bad), /設定/, `expected throw for ${JSON.stringify(bad)}`);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1387,7 +1394,7 @@ test('includeCliUsage defaults on, persists false, and round-trips through porta
     writeFileSync(join(directory, 'settings.json'), JSON.stringify({ includeCliUsage: 'false' }));
     assert.equal(store.get().includeCliUsage, true);
     assert.equal(store.set({ includeCliUsage: false }).includeCliUsage, false);
-    assert.throws(() => store.set({ includeCliUsage: 'false' }), /设置/);
+    assert.throws(() => store.set({ includeCliUsage: 'false' }), /設定/);
     assert.equal(createSettingsStore(directory).get().includeCliUsage, false);
 
     const exported = exportSettingsPayload(store.get());
@@ -1417,7 +1424,7 @@ test('Issue #205: progressOrb defaults to true, validates boolean, and round-tri
 
     const before = readFileSync(join(dir, 'settings.json'), 'utf8');
     for (const bad of [{ progressOrb: 'false' }, { progressOrb: 0 }, { progressOrb: null }]) {
-      assert.throws(() => store.set(bad), /设置/);
+      assert.throws(() => store.set(bad), /設定/);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1461,7 +1468,7 @@ test('updateChannel defaults to stable, validates stable|beta, and round-trips a
       { updateChannel: null },
       { updateChannel: 1 }
     ]) {
-      assert.throws(() => store.set(bad), /设置/);
+      assert.throws(() => store.set(bad), /設定/);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1528,7 +1535,7 @@ test('customCssTheme defaults to default, validates safe theme IDs, migrates leg
       { customCssTheme: 1 },
       { customCssPreset: 'warm-paper' }
     ]) {
-      assert.throws(() => store.set(bad), /设置/);
+      assert.throws(() => store.set(bad), /設定/);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1648,7 +1655,7 @@ test('PR #196 hardened prompt enhancer settings default safely, clamp instructio
       { betaAiEnhanceModel: 'prov_1::bad\nmodel' },
       { betaAiEnhanceModel: 99 }
     ]) {
-      assert.throws(() => store.set(bad), /设置/, `expected throw for ${JSON.stringify(bad)}`);
+      assert.throws(() => store.set(bad), /設定/, `expected throw for ${JSON.stringify(bad)}`);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1698,7 +1705,7 @@ test('PR #164 Office Preview defaults to false, validates as a boolean, and stay
 
     const before = readFileSync(join(dir, 'settings.json'), 'utf8');
     for (const value of ['true', 1, null]) {
-      assert.throws(() => store.set({ officePreview: value }), /设置/);
+      assert.throws(() => store.set({ officePreview: value }), /設定/);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1744,11 +1751,11 @@ test('PR #216 sidebarTitleContext and Issue #218 autoExpandThinking/autoCollapse
     const before = readFileSync(join(dir, 'settings.json'), 'utf8');
     for (const key of keys) {
       for (const bad of ['true', 1, null, {}]) {
-        assert.throws(() => store.set({ [key]: bad }), /设置/);
+        assert.throws(() => store.set({ [key]: bad }), /設定/);
       }
     }
     for (const badMode of ['never', 'immediate', '', true, 1, null]) {
-      assert.throws(() => store.set({ autoCollapseMcpMode: badMode }), /设置/);
+      assert.throws(() => store.set({ autoCollapseMcpMode: badMode }), /設定/);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1809,7 +1816,7 @@ test('Animation frame rate persists and rejects values outside the menu', () => 
     assert.equal(Object.hasOwn(JSON.parse(readFileSync(join(dir, 'settings.json'), 'utf8')), 'sshMotionFps'), false);
     assert.equal(createSettingsStore(dir).get().animationFps, 45);
     for (const invalid of [-1, 100, '45', null]) {
-      assert.throws(() => store.set({ animationFps: invalid }), /设置/);
+      assert.throws(() => store.set({ animationFps: invalid }), /設定/);
     }
     assert.equal(store.get().animationFps, 45);
     store.set({ animationFps: 0 });
@@ -1859,7 +1866,7 @@ test('Issue #228: externalWorkerEffort defaults safely, stays portable, syncs ex
     store.set({ externalWorkerEffort: 'high' });
     const before = readFileSync(join(dir, 'settings.json'), 'utf8');
     for (const bad of ['super', 'HIGH', 'invalid', 'high;rm', 'low medium', 'high\n', 'a'.repeat(33), 42, null, true]) {
-      assert.throws(() => store.set({ externalWorkerEffort: bad }), /设置/, `expected rejection for ${JSON.stringify(bad)}`);
+      assert.throws(() => store.set({ externalWorkerEffort: bad }), /設定/, `expected rejection for ${JSON.stringify(bad)}`);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1920,7 +1927,7 @@ test('Issue #250: autoSwitchQuotaGroup defaults to any, validates any|active|gem
       { autoSwitchQuotaGroup: null },
       { autoSwitchQuotaGroup: 1 }
     ]) {
-      assert.throws(() => store.set(bad), /设置/);
+      assert.throws(() => store.set(bad), /設定/);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -2052,7 +2059,7 @@ test('Issue #292: normalizePromptEnhanceHotkey and betaPromptEnhanceHotkey setti
 
     const before = readFileSync(join(dir, 'settings.json'), 'utf8');
     for (const bad of ['Ctrl+C', 'Meta+Q', 'Enter', 'E', 'Shift+E', 'Ctrl+Space', 42, null]) {
-      assert.throws(() => store.set({ betaPromptEnhanceHotkey: bad }), /设置/, `store.set must reject ${JSON.stringify(bad)}`);
+      assert.throws(() => store.set({ betaPromptEnhanceHotkey: bad }), /設定/, `store.set must reject ${JSON.stringify(bad)}`);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -2091,7 +2098,7 @@ test('sidebarRunningGroupKeepRead defaults off for existing settings and exports
     createSettingsStore(dir).set({ sidebarRunningGroup: true, sidebarRunningGroupKeepUnread: false });
     const store = createSettingsStore(dir);
     assert.equal(store.get()[key], false);
-    for (const value of ['on', 1, null]) assert.throws(() => store.set({ [key]: value }), /设置/);
+    for (const value of ['on', 1, null]) assert.throws(() => store.set({ [key]: value }), /設定/);
     assert.equal(store.set({ [key]: true })[key], true);
     assert.equal(createSettingsStore(dir).get()[key], true);
     const exported = exportSettingsPayload(store.get(), { pluginVersion: '2.20.0-beta.14' });
@@ -2191,7 +2198,7 @@ test('Issue #422: externalAllowModelOverride defaults false, validates booleans,
 
   const before = readFileSync(join(dir, 'settings.json'), 'utf8');
   for (const bad of ['true', 'false', 1, 0, null, {}]) {
-    assert.throws(() => store.set({ externalAllowModelOverride: bad }), /设置/, `expected rejection for ${JSON.stringify(bad)}`);
+    assert.throws(() => store.set({ externalAllowModelOverride: bad }), /設定/, `expected rejection for ${JSON.stringify(bad)}`);
   }
   assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -2225,7 +2232,7 @@ test('Issue #447: composerHideVoiceButton defaults false, validates booleans, an
   assert.equal(store.get().composerHideVoiceButton, false);
   assert.equal(store.set({ composerHideVoiceButton: true }).composerHideVoiceButton, true);
   assert.equal(createSettingsStore(dir).get().composerHideVoiceButton, true);
-  assert.throws(() => store.set({ composerHideVoiceButton: 'yes' }), /设置/);
+  assert.throws(() => store.set({ composerHideVoiceButton: 'yes' }), /設定/);
   const exported = exportSettingsPayload(store.get(), { pluginVersion: '2.38.0' });
   assert.equal(exported.settings.composerHideVoiceButton, true);
   const imported = sanitizeImportedSettings({
@@ -2243,20 +2250,20 @@ test('Issue #470: localizeHostUi defaults true, validates booleans, stays portab
   const store = createSettingsStore(dir);
   assert.equal(DEFAULT_SETTINGS.localizeHostUi, true);
   assert.equal(store.get().localizeHostUi, true);
-  assert.equal(store.set({ language: 'zh-CN', localizeHostUi: false }).localizeHostUi, false);
+  assert.equal(store.set({ language: 'zh-TW', localizeHostUi: false }).localizeHostUi, false);
   assert.equal(createSettingsStore(dir).get().localizeHostUi, false);
 
   const before = readFileSync(join(dir, 'settings.json'), 'utf8');
   for (const bad of ['true', 'false', 1, 0, null, {}]) {
-    assert.throws(() => store.set({ localizeHostUi: bad }), /设置/);
+    assert.throws(() => store.set({ localizeHostUi: bad }), /設定/);
   }
   assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
-  assert.equal(resolveHostUiLanguage({ enabled: true, language: 'zh-CN', localizeHostUi: true }), 'zh-CN');
+  assert.equal(resolveHostUiLanguage({ enabled: true, language: 'zh-CN', localizeHostUi: true }), 'zh-TW');
   assert.equal(resolveHostUiLanguage({ enabled: true, language: 'zh-CN', localizeHostUi: false }), 'en');
   assert.equal(resolveHostUiLanguage({ enabled: false, language: 'zh-CN', localizeHostUi: true }), 'en');
-  assert.equal(resolveTranslateTargetLang({ language: 'zh-CN', localizeHostUi: false, betaTranslateTargetLang: '' }), 'zh-CN');
-  assert.equal(resolveTranslateTargetLang({ language: 'en', localizeHostUi: false, betaTranslateTargetLang: 'zh-CN' }), 'zh-CN');
+  assert.equal(resolveTranslateTargetLang({ language: 'zh-CN', localizeHostUi: false, betaTranslateTargetLang: '' }), 'zh-TW');
+  assert.equal(resolveTranslateTargetLang({ language: 'en', localizeHostUi: false, betaTranslateTargetLang: 'zh-CN' }), 'zh-TW');
 
   const exported = exportSettingsPayload(store.get(), { pluginVersion: '2.38.0' });
   assert.equal(exported.settings.localizeHostUi, false);

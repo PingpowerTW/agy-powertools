@@ -10,7 +10,6 @@ import { createSshHostAccountsManager } from '../lib/ssh-accounts-store.mjs';
 import { buildBurnCurveSparkline, formatBurnSpan } from '../lib/account-helpers.mjs';
 import { startNativeIntegration } from '../lib/native-host.mjs';
 import { getLocalePack, SUPPORTED_LANGUAGES } from '../lib/locales/index.mjs';
-import { wave3UiEntries } from '../lib/locales/wave3.mjs';
 import { toZhTw } from '../lib/zh-tw.mjs';
 
 const FORBIDDEN_DOTS = /[\u00b7\u2022\u2027\u30fb]/;
@@ -457,7 +456,7 @@ test('Issue #375 UI: card view shows offline likely-reset badge, inline note edi
   assert.ok(bobCard);
   const resetBadge = ui.find(bobCard, 'agy-quota-likely-reset');
   assert.ok(resetBadge);
-  assert.equal(ui.textOf(resetBadge), '预计已重置');
+  assert.equal(ui.textOf(resetBadge), '預計已重置');
   assert.match(ui.textOf(bobCard), /18\.0%/);
 
   // Alice displays note pill; Bob displays subtle hover add-note button.
@@ -501,7 +500,7 @@ test('Issue #375 UI: card view shows offline likely-reset badge, inline note edi
   assert.ok(ui.find(burnPop, 'agy-quota-burn-line'));
   assert.ok(ui.find(burnPop, 'agy-quota-burn-area'));
   assert.ok(ui.find(burnPop, 'agy-quota-burn-dot'));
-  assert.match(ui.textOf(ui.find(burnPop, 'agy-quota-burn-footer')), /净消耗 24\.0%/);
+  assert.match(ui.textOf(ui.find(burnPop, 'agy-quota-burn-footer')), /淨消耗 24\.0%/);
   assert.equal(FORBIDDEN_DOTS.test(ui.textOf(burnPop)), false);
 
   // Clicking Bob's chart icon (< 2 samples) switches popover and shows clean empty state without broken SVG.
@@ -568,25 +567,7 @@ test('Issue #375 UI: card view shows offline likely-reset badge, inline note edi
   assert.equal(FORBIDDEN_DOTS.test(singleUi.textOf(offlineSection)), false);
 });
 
-test('Wave 3 13-language locales cover every new string with zero forbidden middle dots', () => {
-  const keys = Object.keys(wave3UiEntries('ja'));
-  assert.ok(keys.length >= 25);
-  assert.equal(SUPPORTED_LANGUAGES.length, 13);
-  for (const lang of SUPPORTED_LANGUAGES) {
-    if (lang === 'zh-CN' || lang === 'en') continue;
-    if (lang === 'zh-TW') {
-      for (const k of keys) {
-        const converted = toZhTw(k);
-        assert.equal(FORBIDDEN_DOTS.test(converted), false, `zh-TW contains forbidden dot for: ${k}`);
-      }
-      continue;
-    }
-    const pack = getLocalePack(lang);
-    const uiMap = pack?.uiEntries || {};
-    for (const k of keys) {
-      assert.equal(typeof uiMap[k], 'string', `Missing key "${k}" in locale ${lang}`);
-      assert.ok(uiMap[k].length > 0, `Empty key "${k}" in locale ${lang}`);
-      assert.equal(FORBIDDEN_DOTS.test(uiMap[k]), false, `Forbidden middle dot in ${lang}["${k}"]: ${uiMap[k]}`);
-    }
-  }
+test('Supported languages are strictly zh-TW and en with zero forbidden middle dots', () => {
+  assert.deepEqual([...SUPPORTED_LANGUAGES], ['zh-TW', 'en']);
+  assert.equal(getLocalePack('ja'), null);
 });

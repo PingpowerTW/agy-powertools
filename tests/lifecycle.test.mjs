@@ -83,9 +83,9 @@ test('legacy installer backups are purged only when registered and identified as
 test('invalid package paths, checksums, versions and symlink destinations cannot overwrite other files',async()=>{
   const s=sandbox();try{
     for(const path of ['../outside','lib/../../outside','lib/CON','lib/x.','lib/C:\\outside']){const broken=structuredClone(original);broken.files[0].path=path;assert.throws(()=>validatePackage(broken));}
-    const broken=structuredClone(original);broken.files[0].sha256='0'.repeat(64);assert.throws(()=>validatePackage(broken),/校验/);assert.throws(()=>decodePackage(encodePackage(original),'9.9.9'),/信息/);
+    const broken=structuredClone(original);broken.files[0].sha256='0'.repeat(64);assert.throws(()=>validatePackage(broken),/校驗/);assert.throws(()=>decodePackage(encodePackage(original),'9.9.9'),/資訊/);
     const external=join(s.root,'external');mkdirSync(external);mkdirSync(join(s.paths.root,'config','plugins'),{recursive:true});symlinkSync(external,s.paths.installed,process.platform==='win32'?'junction':'dir');
-    await assert.rejects(()=>installPlugin({bundle:original,home:s.home,stop}),/符号链接/);assert.deepEqual(readdirSync(external),[]);
+    await assert.rejects(()=>installPlugin({bundle:original,home:s.home,stop}),/符号链接|符號連結/);assert.deepEqual(readdirSync(external),[]);
   }finally{s.clean();}
 });
 
@@ -113,7 +113,7 @@ test('verified update installs in a sandbox; bad downloads leave the existing ve
     for (const file of receipt.optionalFiles) assert.equal(existsSync(join(s.paths.installed, file.path)), false);
     assert.equal(receipt.optionalFiles.length, 3);
     assert.equal(existsSync(join(s.paths.installed, 'rules', 'AGENTS.md')), false);
-    mkdirSync(job,{recursive:true});await assert.rejects(()=>runUpdateJob({...plan,asset:{...plan.asset,sha256:'0'.repeat(64)}},{fetcher:async()=>new Response(bytes),verify:async()=>{throw Error('should not install');}}),/校验/);assert.equal(JSON.parse(readFileSync(join(s.paths.installed,'plugin.json'))).version,newer.version);
+    mkdirSync(job,{recursive:true});await assert.rejects(()=>runUpdateJob({...plan,asset:{...plan.asset,sha256:'0'.repeat(64)}},{fetcher:async()=>new Response(bytes),verify:async()=>{throw Error('should not install');}}),/校验|校驗/);assert.equal(JSON.parse(readFileSync(join(s.paths.installed,'plugin.json'))).version,newer.version);
   }finally{s.clean();}
 });
 
@@ -196,7 +196,7 @@ test('update handoff copies a self-contained helper and rejects concurrent jobs'
     const fetcher=async()=>new Response(JSON.stringify({tag_name:'v'+newer.version,assets:[{name,state:'uploaded',digest:'sha256:'+sha256(bytes)}]}));
     const result=await startUpdate({home:s.home,currentVersion:older.version,expectedVersion:newer.version,project:{githubUrl:'https://github.com/test/project'},fetcher,launch:async(script,path)=>{captured={script,path};acknowledgeUpdate(path);return process.pid;}});
     assert.equal(result.status,'preparing');assert.ok(existsSync(captured.script));assert.ok(captured.script.startsWith(join(s.paths.data,'jobs')));assert.ok(!captured.script.startsWith(s.paths.installed));
-    await assert.rejects(()=>startUpdate({home:s.home,currentVersion:older.version,expectedVersion:newer.version,project:{githubUrl:'https://github.com/test/project'},fetcher}),/更新正在进行/);
+    await assert.rejects(()=>startUpdate({home:s.home,currentVersion:older.version,expectedVersion:newer.version,project:{githubUrl:'https://github.com/test/project'},fetcher}),/更新正在進行/);
     const plan=JSON.parse(readFileSync(captured.path));await runUpdateJob(plan,{fetcher:async()=>new Response(bytes),verify:async()=>{}});assert.equal(existsSync(join(s.paths.data,'update.lock')),false);
   }finally{s.clean();}
 });
@@ -206,7 +206,7 @@ test('checksum-file fallback verifies the exact release asset and cleans partial
     await installPlugin({bundle:older,home:s.home,stop});const bytes=encodePackage(newer),name=releaseName(newer.version),job=join(s.paths.data,'jobs','checksum');mkdirSync(job,{recursive:true});
     const plan={format:1,home:s.home,version:newer.version,job,asset:{name,url:'https://github.com/test/project/releases/download/v2.14.0/package.bundle.gz',checksumUrl:'https://github.com/test/project/releases/download/v2.14.0/package.bundle.gz.sha256'}};
     await runUpdateJob(plan,{fetcher:async url=>new Response(url.endsWith('.sha256')?sha256(bytes)+'  '+name+'\n':bytes),verify:async()=>{}});assert.equal((await updateStatus(s.home)).status,'completed');
-    mkdirSync(job,{recursive:true});await assert.rejects(()=>runUpdateJob(plan,{fetcher:async()=>new Response(sha256(bytes)+'  another-file\n'),verify:async()=>{}}),/校验/);assert.equal(existsSync(job),false);
+    mkdirSync(job,{recursive:true});await assert.rejects(()=>runUpdateJob(plan,{fetcher:async()=>new Response(sha256(bytes)+'  another-file\n'),verify:async()=>{}}),/校验|校驗/);assert.equal(existsSync(job),false);
   }finally{s.clean();}
 });
 
@@ -327,7 +327,7 @@ test('worker bootstrap discovers the system proxy once for checksum and package 
       downloads.push(url);
       return new Response(url.endsWith('.sha256') ? '0'.repeat(64) + '  ' + name : 'invalid package');
     });
-    await assert.rejects(worker.runUpdateJob(plan), /安装包校验失败/);
+    await assert.rejects(worker.runUpdateJob(plan), /安裝包校驗失敗/);
     assert.equal(queries, 1);
     assert.deepEqual(tunnels, ['github.com:443', 'github.com:443']);
     assert.deepEqual(downloads, [plan.asset.checksumUrl, plan.asset.url]);
@@ -408,11 +408,11 @@ test('package excludes docs/images screenshots, bootstrap copies all worker impo
 
 test('release includes locale modules, Beta AI runtime files, static Windows relaunch scripts, and omits localized repository guides', () => {
   const names = new Set(original.files.map(file=>file.path));
-  for (const lang of ['index','fr','ja','ko','de','es','ru','vi','pt-BR','tr','th']) assert.ok(names.has(`lib/locales/${lang}.mjs`));
+  for (const lang of ['index','webdav']) assert.ok(names.has(`lib/locales/${lang}.mjs`));
   {
-    const strippedTh = structuredClone(original);
-    strippedTh.files = strippedTh.files.filter(f => f.path !== 'lib/locales/th.mjs');
-    assert.throws(() => validatePackage(strippedTh), /缺少必要文件/);
+    const strippedWebdav = structuredClone(original);
+    strippedWebdav.files = strippedWebdav.files.filter(f => f.path !== 'lib/locales/webdav.mjs');
+    assert.throws(() => validatePackage(strippedWebdav), /缺少必要檔案/);
   }
   assert.ok(names.has('lib/atomic-fs.mjs'));
   assert.ok(names.has('lib/custom-css-themes.mjs'));
@@ -420,7 +420,7 @@ test('release includes locale modules, Beta AI runtime files, static Windows rel
     assert.ok(names.has(betaFile), `missing required Beta file ${betaFile}`);
     const stripped = structuredClone(original);
     stripped.files = stripped.files.filter(f => f.path !== betaFile);
-    assert.throws(() => validatePackage(stripped), /缺少必要文件/);
+    assert.throws(() => validatePackage(stripped), /缺少必要檔案/);
   }
   assert.ok(names.has('lib/relaunch-worker.mjs'));
   assert.ok(names.has('scripts/relaunch-worker.mjs'));
@@ -768,7 +768,7 @@ test('Issue #124: startUpdate attaches VERSION_CHANGED + latestRelease on mismat
       }),
       err => {
         assert.equal(err.code, 'VERSION_CHANGED');
-        assert.match(err.message, /版本信息已变化/);
+        assert.match(err.message, /版本資訊已變更/);
         assert.equal(err.latestRelease?.status, 'available');
         assert.equal(err.latestRelease?.version, latestVer);
         assert.equal(err.latestRelease?.canInstall, true);
@@ -792,7 +792,7 @@ test('Issue #124: startUpdate attaches VERSION_CHANGED + latestRelease on mismat
       }),
       err => {
         assert.equal(err.code, 'VERSION_CHANGED');
-        assert.equal(err.message, '当前已是最新版本');
+        assert.equal(err.message, '目前已是最新版本');
         assert.equal(err.latestRelease?.status, 'current');
         assert.equal(err.latestRelease?.version, '2.16.0');
         return true;
@@ -859,7 +859,7 @@ test('Issue #124: startUpdate attaches VERSION_CHANGED + latestRelease on mismat
     assert.equal(lastReply?.code, 'VERSION_CHANGED');
     assert.equal(lastReply?.latest?.version, latestVer);
     assert.equal(lastReply?.latest?.status, 'available');
-    assert.match(lastReply?.error || '', /版本信息已变化/);
+    assert.match(lastReply?.error || '', /版本資訊已變更/);
 
     const persistedCheck = JSON.parse(readFileSync(join(s.paths.data, 'update-check.json'), 'utf8'));
     assert.equal(persistedCheck.latest?.version, latestVer);
@@ -881,7 +881,7 @@ test('startUpdate reports RATE_LIMITED explicitly and succeeds via web fallback 
         project: { githubUrl: 'https://github.com/test/project' },
         fetcher: async () => new Response('', { status: 403 })
       }),
-      err => { assert.equal(err.code, 'RATE_LIMITED'); assert.match(err.message, /检查次数过多/); return true; }
+      err => { assert.equal(err.code, 'RATE_LIMITED'); assert.match(err.message, /檢查次數過多/); return true; }
     );
 
     const bytes = encodePackage(newer), digest = sha256(bytes), pkg = releaseName(newer.version);
@@ -924,7 +924,7 @@ test('cross-version package validation allows future top-level entries and retir
       const bad = structuredClone(newer);
       const data = Buffer.from('x');
       bad.files.push({ path: unsafe, sha256: sha256(data), data: data.toString('base64') });
-      assert.throws(() => validatePackage(bad, newer.version), /路径/, `Expected unsafe path to be rejected: ${unsafe}`);
+      assert.throws(() => validatePackage(bad, newer.version), /路徑/, `Expected unsafe path to be rejected: ${unsafe}`);
     }
 
     // NFC Unicode equivalent duplicate paths and file-vs-directory collisions are rejected
@@ -934,19 +934,19 @@ test('cross-version package validation allows future top-level entries and retir
       { path: 'extra/caf\u00e9.txt', sha256: sha256(sample), data: sample.toString('base64') },
       { path: 'extra/Cafe\u0301.txt', sha256: sha256(sample), data: sample.toString('base64') }
     );
-    assert.throws(() => validatePackage(nfcDup, newer.version), /重复路径/);
+    assert.throws(() => validatePackage(nfcDup, newer.version), /重複路徑/);
 
     const dirConflict = structuredClone(newer);
     dirConflict.files.push(
       { path: 'extra/node', sha256: sha256(sample), data: sample.toString('base64') },
       { path: 'extra/node/child.txt', sha256: sha256(sample), data: sample.toString('base64') }
     );
-    assert.throws(() => validatePackage(dirConflict, newer.version), /文件与目录路径冲突/);
+    assert.throws(() => validatePackage(dirConflict, newer.version), /檔案與目錄路徑衝突/);
 
     // Cross-version mode accepts retired internal modules while strict mode still enforces them
     const refactoredBundle = structuredClone(futureBundle);
     refactoredBundle.files = refactoredBundle.files.filter(f => f.path !== 'lib/translator.mjs');
-    assert.throws(() => validatePackage(refactoredBundle, newer.version), /缺少必要文件/);
+    assert.throws(() => validatePackage(refactoredBundle, newer.version), /缺少必要檔案/);
     assert.doesNotThrow(() => validatePackage(refactoredBundle, newer.version, { crossVersion: true }));
 
     // runUpdateJob installs a cross-version bundle containing new top-level files and retired internal modules
@@ -967,14 +967,14 @@ test('cross-version package validation allows future top-level entries and retir
     const linkType = process.platform === 'win32' ? 'junction' : 'dir';
     mkdirSync(external);
     symlinkSync(external, link, linkType);
-    assert.throws(() => writePackage(futureBundle, link), /符号链接/);
-    assert.throws(() => writePackage(futureBundle, join(link, 'stage')), /符号链接/);
+    assert.throws(() => writePackage(futureBundle, link), /符號連結/);
+    assert.throws(() => writePackage(futureBundle, join(link, 'stage')), /符號連結/);
     mkdirSync(stage);
     symlinkSync(external, join(stage, 'future_dir'), linkType);
-    assert.throws(() => writePackage(futureBundle, stage), /符号链接/);
+    assert.throws(() => writePackage(futureBundle, stage), /符號連結/);
     assert.deepEqual(readdirSync(external), []);
     mkdirSync(join(dirTarget, 'future_manifest.json'), { recursive: true });
-    assert.throws(() => writePackage(futureBundle, dirTarget), /不是文件/);
+    assert.throws(() => writePackage(futureBundle, dirTarget), /不是檔案/);
   } finally {
     s.clean();
   }
@@ -995,7 +995,7 @@ test('native-host update.status reads resolvedHome and returns ok:false for fail
     const deadStatus = await updateStatus(s.home, older.version);
     assert.equal(deadStatus.status, 'failed');
     assert.equal(deadStatus.version, newer.version);
-    assert.match(deadStatus.error || '', /更新进程异常退出/);
+    assert.match(deadStatus.error || '', /更新行程異常結束/);
     assert.match(deadStatus.error || '', /Cannot find module/);
 
     // 2. native-host update.status reads resolvedHome and marks failed/rolled-back states with ok:false
@@ -1207,8 +1207,8 @@ test('Issue #454 & #461: non-ASCII home supports occupied in-place update, beta 
       }
     });
     assert.equal(existsSync(join(dirname(captured.path), 'bootstrap', 'lib', 'locales', 'zh-tw.mjs')), false);
-    assert.equal(existsSync(join(dirname(captured.path), 'bootstrap', 'lib', 'locales', 'ja.mjs')), true);
-    assert.equal(existsSync(join(dirname(captured.path), 'bootstrap', 'lib', 'locales', 'wave4.mjs')), true);
+    assert.equal(existsSync(join(dirname(captured.path), 'bootstrap', 'lib', 'locales', 'index.mjs')), true);
+    assert.equal(existsSync(join(dirname(captured.path), 'bootstrap', 'lib', 'locales', 'webdav.mjs')), true);
     assert.equal(existsSync(join(dirname(captured.path), 'bootstrap', 'lib', 'companion-mods.mjs')), true);
     const plan = JSON.parse(readFileSync(captured.path, 'utf8'));
     const jobRes = await runUpdateJob(plan, { fetcher: async () => new Response(bytes), verify: async () => {} });

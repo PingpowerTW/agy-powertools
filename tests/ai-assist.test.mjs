@@ -1259,28 +1259,15 @@ test('createAiProvidersStore.resolveModelAsync resolves API-key providers, rejec
 // 3. lib/translator.mjs tests
 // ============================================================================
 
-test('mapTargetLang maps all 13 Powertools languages accurately for Google and Edge', () => {
+test('mapTargetLang maps zh-TW and en accurately for Google and Edge', () => {
   assert.deepEqual(TRANSLATE_ENGINES, ['free', 'ai']);
-  assert.deepEqual(mapTargetLang('zh-CN'), { lang: 'zh-CN', google: 'zh-CN', edge: 'zh-Hans', label: 'Simplified Chinese' });
+  assert.deepEqual(mapTargetLang('zh-CN'), { lang: 'zh-TW', google: 'zh-TW', edge: 'zh-Hant', label: 'Traditional Chinese' });
   assert.deepEqual(mapTargetLang('zh-TW'), { lang: 'zh-TW', google: 'zh-TW', edge: 'zh-Hant', label: 'Traditional Chinese' });
-  assert.deepEqual(mapTargetLang('pt-BR'), { lang: 'pt-BR', google: 'pt', edge: 'pt', label: 'Brazilian Portuguese' });
-  assert.deepEqual(mapTargetLang('tr'), { lang: 'tr', google: 'tr', edge: 'tr', label: 'Turkish' });
-  assert.deepEqual(mapTargetLang('th'), { lang: 'th', google: 'th', edge: 'th', label: 'Thai' });
-  for (const code of ['en', 'fr', 'ja', 'ko', 'de', 'es', 'ru', 'vi', 'tr', 'th']) {
-    const mapped = mapTargetLang(code);
-    assert.equal(mapped.lang, code);
-    assert.equal(mapped.google, code);
-    assert.equal(mapped.edge, code);
-  }
+  assert.deepEqual(mapTargetLang('en'), { lang: 'en', google: 'en', edge: 'en', label: 'English' });
   assert.equal(mapTargetLang('zh_HK').edge, 'zh-Hant');
   assert.equal(mapTargetLang('en-US').google, 'en');
-  assert.equal(mapTargetLang('ja-JP').edge, 'ja');
-  assert.equal(mapTargetLang('pt').google, 'pt');
-  assert.equal(mapTargetLang('pt_BR.UTF-8').edge, 'pt');
-  assert.equal(mapTargetLang('tr-TR').google, 'tr');
-  assert.equal(mapTargetLang('tr_TR.UTF-8').edge, 'tr');
-  assert.equal(mapTargetLang('th-TH').google, 'th');
-  assert.equal(mapTargetLang('th_TH.UTF-8').edge, 'th');
+  assert.equal(mapTargetLang('ja-JP').edge, 'en');
+  assert.equal(mapTargetLang('fr-FR').google, 'en');
 });
 
 test('maskTechnicalMarkdown and unmaskTechnicalMarkdown are collision-free, preserve $& safely, and audit dropped tokens', () => {
@@ -1395,29 +1382,8 @@ test('shouldSkipTranslation skips empty, code-only, symbol-only, and same-langua
   assert.equal(shouldSkipTranslation('Let us inspect the proxy settings carefully.', 'en'), true);
   assert.equal(shouldSkipTranslation('先检查代理设置。', 'en'), false);
 
-  assert.equal(shouldSkipTranslation('これは日本語のテスト文章です。', 'zh-CN'), false);
-  assert.equal(shouldSkipTranslation('これは日本語のテスト文章です。', 'ja'), true);
-  assert.equal(shouldSkipTranslation('이것은 한국어 테스트 문장입니다.', 'ko'), true);
-  assert.equal(shouldSkipTranslation('Это тестовое предложение на русском языке.', 'ru'), true);
-  assert.equal(shouldSkipTranslation('Vamos verificar a configuração do proxy com cuidado.', 'pt-BR'), true);
-  assert.equal(shouldSkipTranslation('Let us inspect the proxy settings carefully.', 'pt-BR'), false);
-  assert.equal(shouldSkipTranslation('Vamos verificar a configuração do proxy com cuidado.', 'en'), false);
-  assert.equal(shouldSkipTranslation('Vamos verificar a configuracao para fazer tudo agora.', 'en'), false);
-
-  // Turkish detection: skips Turkish, never false-skips German/Portuguese for tr, never false-skips Turkish for en
-  assert.equal(shouldSkipTranslation('Yapılandırma kontrolü başarıyla tamamlandı.', 'tr'), true);
-  assert.equal(shouldSkipTranslation('Bu dosya ve komut kontrol edildi.', 'tr'), true);
-  assert.equal(shouldSkipTranslation('Let us inspect the proxy settings carefully.', 'tr'), false);
-  assert.equal(shouldSkipTranslation('Überprüfung erfolgreich', 'tr'), false);
-  assert.equal(shouldSkipTranslation('Configuração padrão', 'tr'), false);
-  assert.equal(shouldSkipTranslation('Yapılandırma kontrolü başarıyla tamamlandı.', 'en'), false);
-  assert.equal(shouldSkipTranslation('Bu dosya ve komut kontrol edildi.', 'en'), false);
+  assert.equal(shouldSkipTranslation('これは日本語のテスト文章です。', 'zh-TW'), false);
   assert.equal(shouldSkipTranslation("I've checked the proxy config carefully.", 'en'), true);
-
-  // Thai detection: skips Thai prose (even with technical acronyms), translates English/Chinese into Thai
-  assert.equal(shouldSkipTranslation('กำลังตรวจสอบการตั้งค่า API และ JSON สำหรับพร็อกซี', 'th'), true);
-  assert.equal(shouldSkipTranslation('Let us inspect the proxy settings carefully.', 'th'), false);
-  assert.equal(shouldSkipTranslation('กำลังตรวจสอบการตั้งค่าพร็อกซี', 'en'), false);
 });
 
 test('free translation sends placeholders and restores bare technical tokens', async () => {
@@ -1454,7 +1420,7 @@ test('translateGoogleHtml, translateGoogleGtx, and translateMicrosoftEdge format
   const htmlBody = JSON.parse(capturedHtmlReq.init.body);
   assert.equal(htmlBody[0][0][0], 'Line 1 &amp; &lt;br&gt;<br><br>Line 2 &quot;ok&quot;');
   assert.equal(htmlBody[0][1], 'auto');
-  assert.equal(htmlBody[0][2], 'zh-CN');
+  assert.equal(htmlBody[0][2], 'zh-TW');
   assert.equal(htmlBody[1], 'wt_lib');
   assert.equal(gHtml, '第一行 & <br>\n\n第二行 "ok" &lt;tag&gt;');
 
@@ -1478,7 +1444,7 @@ test('translateGoogleHtml, translateGoogleGtx, and translateMicrosoftEdge format
       return makeJsonResponse(['你好 &lt;世界&gt; &amp; 朋友 &amp;quot;']);
     }
   });
-  assert.equal(capturedEdgeReq.url, 'https://edge.microsoft.com/translate/translatetext?from=&to=zh-Hans&isEnterpriseClient=false');
+  assert.equal(capturedEdgeReq.url, 'https://edge.microsoft.com/translate/translatetext?from=&to=zh-Hant&isEnterpriseClient=false');
   assert.equal(capturedEdgeReq.init.method, 'POST');
   assert.equal(capturedEdgeReq.init.headers['Content-Type'], 'application/json');
   assert.equal(capturedEdgeReq.init.headers.Authorization, undefined);
@@ -1632,35 +1598,35 @@ test('translate() supports stream: false opt-out and translateGoogleHtmlBatch / 
   assert.deepEqual(await translateMicrosoftEdgeBatch([], 'zh-CN'), []);
 
   let gBatchReq;
-  const gBatchOut = await translateGoogleHtmlBatch(['Line 1\nLine 2 & <x>', 'Second "item"'], 'tr', {
+  const gBatchOut = await translateGoogleHtmlBatch(['Line 1\nLine 2 & <x>', 'Second "item"'], 'zh-TW', {
     fetcher: async (url, init) => {
       gBatchReq = { url, init };
-      return makeJsonResponse([['Satır 1<br>Satır 2 &amp; &lt;x&gt;', 'İkinci &quot;öğe&quot;']]);
+      return makeJsonResponse([['行 1<br>行 2 &amp; &lt;x&gt;', '第二個 &quot;項目&quot;']]);
     }
   });
   assert.equal(gBatchReq.url, 'https://translate-pa.googleapis.com/v1/translateHtml');
   assert.deepEqual(JSON.parse(gBatchReq.init.body), [
-    [['Line 1<br>Line 2 &amp; &lt;x&gt;', 'Second &quot;item&quot;'], 'auto', 'tr'],
+    [['Line 1<br>Line 2 &amp; &lt;x&gt;', 'Second &quot;item&quot;'], 'auto', 'zh-TW'],
     'wt_lib'
   ]);
-  assert.deepEqual(gBatchOut, ['Satır 1\nSatır 2 & <x>', 'İkinci "öğe"']);
+  assert.deepEqual(gBatchOut, ['行 1\n行 2 & <x>', '第二個 "項目"']);
 
   await assert.rejects(
-    () => translateGoogleHtmlBatch(['a', 'b'], 'zh-CN', {
+    () => translateGoogleHtmlBatch(['a', 'b'], 'zh-TW', {
       fetcher: async () => makeJsonResponse([['only-one']])
     }),
     /unexpected payload/i
   );
 
   let eBatchReq;
-  const eBatchOut = await translateMicrosoftEdgeBatch(['Alpha & Beta', 'Gamma <Delta>'], 'pt-BR', {
+  const eBatchOut = await translateMicrosoftEdgeBatch(['Alpha & Beta', 'Gamma <Delta>'], 'en', {
     fetcher: async (url, init) => {
       eBatchReq = { url, init };
-      return makeJsonResponse(['Alfa &amp; Beta', { translations: [{ text: 'Gama &lt;Delta&gt;' }] }]);
+      return makeJsonResponse(['Alpha &amp; Beta', { translations: [{ text: 'Gamma &lt;Delta&gt;' }] }]);
     }
   });
-  assert.equal(eBatchReq.url, 'https://edge.microsoft.com/translate/translatetext?from=&to=pt&isEnterpriseClient=false');
-  assert.deepEqual(eBatchOut, ['Alfa & Beta', 'Gama <Delta>']);
+  assert.equal(eBatchReq.url, 'https://edge.microsoft.com/translate/translatetext?from=&to=en&isEnterpriseClient=false');
+  assert.deepEqual(eBatchOut, ['Alpha & Beta', 'Gamma <Delta>']);
 
   await assert.rejects(
     () => translateMicrosoftEdgeBatch(['a', 'b'], 'zh-CN', {
@@ -3842,7 +3808,7 @@ test('native-host Beta AI RPCs manage providers, model discovery, tests, transla
     settingsStore.set({
       betaThinkingTranslate: true,
       betaThinkingEngine: 'ai',
-      betaTranslateTargetLang: 'ja',
+      betaTranslateTargetLang: 'zh-TW',
       betaComposerPredict: true,
       betaAiModel: `${antId}::claude-3-5-haiku-latest`,
       betaAiTranslateModel: `${antId}::claude-3-5-haiku-latest`,
@@ -3859,7 +3825,7 @@ test('native-host Beta AI RPCs manage providers, model discovery, tests, transla
     assert.equal(trRes.ok, true);
     assert.equal(trRes.text, '翻译结果');
     assert.equal(translateCalls.length, 1);
-    assert.equal(translateCalls[0].targetLang, 'ja');
+    assert.equal(translateCalls[0].targetLang, 'zh-TW');
     assert.deepEqual(capturedClient.deltas, [['tr-1', '翻译'], ['tr-1', '结果', 'append']]);
     assert.deepEqual(translateCalls[0].aiConfig, {
       provider: 'anthropic',
@@ -3911,7 +3877,7 @@ test('native-host Beta AI RPCs manage providers, model discovery, tests, transla
     // 7. Legacy secret-vault RPCs are removed
     for (const removedMethod of ['beta.aiSecretStatus', 'beta.aiSaveKey', 'beta.aiClearKey']) {
       const legacyReply = await rpc({ method: removedMethod });
-      assert.equal(legacyReply.error, '不支持的操作');
+      assert.equal(legacyReply.error, '不支援的操作');
     }
   } finally {
     await stop?.();

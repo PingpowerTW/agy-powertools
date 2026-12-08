@@ -281,7 +281,7 @@ test('restore validates phase, size and non-secret schema before preview', () =>
 
 test('all supported locales cover every WebDAV label and error without forbidden dots', () => {
   const keys = Object.keys(getWebdavMessages('en')).sort();
-  assert.equal(SUPPORTED_LANGUAGES.length, 13);
+  assert.deepEqual([...SUPPORTED_LANGUAGES], ['zh-TW', 'en']);
   for (const language of SUPPORTED_LANGUAGES) {
     const messages = getWebdavMessages(language);
     assert.deepEqual(Object.keys(messages).sort(), keys, language);
@@ -291,24 +291,24 @@ test('all supported locales cover every WebDAV label and error without forbidden
 });
 
 test('Issue #470: localizeHostUi round-trips through WebDAV portable settings, strict snapshots, merge/replace, and legacy snapshots', async t => {
-  const portable = portableSettings({ ...DEFAULT_SETTINGS, language: 'fr', localizeHostUi: false });
-  assert.equal(portable.language, 'fr');
+  const portable = portableSettings({ ...DEFAULT_SETTINGS, language: 'en', localizeHostUi: false });
+  assert.equal(portable.language, 'en');
   assert.equal(portable.localizeHostUi, false);
-  assert.deepEqual(portableSettings({ language: 'fr', localizeHostUi: false }, { strict: true }), { language: 'fr', localizeHostUi: false });
+  assert.deepEqual(portableSettings({ language: 'en', localizeHostUi: false }, { strict: true }), { language: 'en', localizeHostUi: false });
   assert.throws(() => portableSettings({ localizeHostUi: 'false' }, { strict: true }), { code: 'webdavSnapshot' });
 
   const { service, settings, puts, publish, preview } = fixture(t);
-  settings.set({ language: 'fr', localizeHostUi: false });
+  settings.set({ language: 'en', localizeHostUi: false });
   assert.deepEqual(await service.dispatch('upload'), { duplicate: false });
   const [[uploadedFile]] = puts;
 
-  settings.set({ language: 'zh-CN', localizeHostUi: true });
+  settings.set({ language: 'zh-TW', localizeHostUi: true });
   const review = await preview(uploadedFile);
   assert(review.modes.merge.diff.settings.includes('localizeHostUi'));
   assert(review.modes.replace.diff.settings.includes('localizeHostUi'));
   const applied = await service.dispatch('apply', { file: uploadedFile, previewToken: review.previewToken, mode: 'merge' });
   assert.equal(applied.restored, true);
-  assert.equal(settings.get().language, 'fr');
+  assert.equal(settings.get().language, 'en');
   assert.equal(settings.get().localizeHostUi, false);
 
   // Legacy snapshot omitting localizeHostUi remains valid and merges without failing

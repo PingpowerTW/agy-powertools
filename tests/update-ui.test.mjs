@@ -331,13 +331,13 @@ test('About displays localized release notes, falls back to English section, and
     return { calls, render, find, collectText, effects, setLang: next => { currentLang = next; } };
   }
 
-  // 1. Bilingual fallback hides Chinese heading for non-ZH UI and fetches localized notes via effect
+  // 1. Bilingual fallback hides Chinese heading for English UI and fetches zh-TW notes via effect
   const ui1 = makeUi({
-    lang: 'vi',
-    release: { status: 'available', version: '2.18.0', canInstall: true, notes: bilingualNotes, releaseUrl: 'https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v2.18.0' },
-    onLocalize: ({ language }) => language === 'vi'
-      ? { version: '2.18.0', language: 'vi', notes: '- **Tác nhân phụ**: Hỗ trợ Tiếng Việt' }
-      : { version: '2.18.0', language: 'fr', notes: '- **Sous-agents**: Prise en charge en français' }
+    lang: 'en',
+    release: { status: 'available', version: '2.18.0', canInstall: true, notes: bilingualNotes, releaseUrl: 'https://github.com/PingpowerTW/agy-powertools/releases/tag/v2.18.0' },
+    onLocalize: ({ language }) => language === 'zh-TW'
+      ? { version: '2.18.0', language: 'zh-TW', notes: '- **子智能體**：繁體中文說明' }
+      : { version: '2.18.0', language: 'en', notes: '- **Subagents**: English summary' }
   });
   ui1.find(ui1.render(), 'agy-check-update').props.onClick();
   await tick();
@@ -346,56 +346,55 @@ test('About displays localized release notes, falls back to English section, and
   assert.match(fallbackText, /English Release Notes/);
   assert.doesNotMatch(fallbackText, /中文更新说明/);
 
-  // Trigger localize effect for vi
+  // Switch to zh-TW and trigger localize effect
+  ui1.setLang('zh-TW');
+  ui1.render();
   ui1.effects[3]?.();
   await tick();
   const localizedTree = ui1.render();
-  assert.match(ui1.collectText(ui1.find(localizedTree, 'agy-release-notes-body')), /Tác nhân phụ/);
-  assert.ok(ui1.calls.some(c => c.method === 'update.localizeNotes' && c.payload.language === 'vi'));
+  assert.match(ui1.collectText(ui1.find(localizedTree, 'agy-release-notes-body')), /繁體中文說明/);
+  assert.ok(ui1.calls.some(c => c.method === 'update.localizeNotes' && c.payload.language === 'zh-TW'));
 
-  // 2. Concurrent/sequential language switch uses functional setLocalizedMap(prev => ...) so neither language overwrites the other
+  // 2. Switching to zh-TW uses functional setLocalizedMap(prev => ...) so pre-existing cached map entries aren't clobbered
   const resolvers = {};
   const uiConcurrent = makeUi({
-    lang: 'vi',
-    release: { status: 'available', version: '2.18.0', canInstall: true, notes: bilingualNotes, releaseUrl: 'https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v2.18.0' },
+    lang: 'zh-TW',
+    release: { status: 'available', version: '2.18.0', canInstall: true, notes: bilingualNotes, releaseUrl: 'https://github.com/PingpowerTW/agy-powertools/releases/tag/v2.18.0' },
     onLocalize: ({ language }) => new Promise(resolve => { resolvers[language] = resolve; })
   });
   uiConcurrent.find(uiConcurrent.render(), 'agy-check-update').props.onClick();
   await tick();
   uiConcurrent.render();
-  uiConcurrent.effects[3]?.(); // starts vi request with empty localizedMap closure
-  uiConcurrent.setLang('fr');
+  uiConcurrent.effects[3]?.(); // starts zh-TW request with empty localizedMap closure
+  uiConcurrent.setLang('en');
   uiConcurrent.render();
-  uiConcurrent.effects[3]?.(); // starts fr request also with empty localizedMap closure
-  resolvers.vi({ version: '2.18.0', language: 'vi', notes: '- **Tác nhân phụ**: Tiếng Việt' });
+  assert.match(uiConcurrent.collectText(uiConcurrent.find(uiConcurrent.render(), 'agy-release-notes-body')), /English Release Notes/);
+  resolvers['zh-TW']({ version: '2.18.0', language: 'zh-TW', notes: '- **子智能體**：繁體中文' });
   await tick();
-  resolvers.fr({ version: '2.18.0', language: 'fr', notes: '- **Sous-agents**: Français' });
-  await tick();
-  assert.match(uiConcurrent.collectText(uiConcurrent.find(uiConcurrent.render(), 'agy-release-notes-body')), /Français/);
-  // Switching back to vi must still find vi cached in localizedMap without clobbering or re-requesting
+  uiConcurrent.setLang('zh-TW');
+  assert.match(uiConcurrent.collectText(uiConcurrent.find(uiConcurrent.render(), 'agy-release-notes-body')), /繁體中文/);
+  // Switching back to zh-TW must find zh-TW cached in localizedMap without re-requesting
   const callsBeforeSwitchBack = uiConcurrent.calls.filter(c => c.method === 'update.localizeNotes').length;
-  uiConcurrent.setLang('vi');
-  assert.match(uiConcurrent.collectText(uiConcurrent.find(uiConcurrent.render(), 'agy-release-notes-body')), /Tiếng Việt/);
   uiConcurrent.effects[3]?.();
   await tick();
   assert.equal(uiConcurrent.calls.filter(c => c.method === 'update.localizeNotes').length, callsBeforeSwitchBack);
 
-  // 3. When localizedNotes.vi is already embedded, renders Vietnamese immediately without extra RPC
+  // 3. When localizedNotes['zh-TW'] is already embedded, renders Traditional Chinese immediately without extra RPC
   const ui2 = makeUi({
-    lang: 'vi',
+    lang: 'zh-TW',
     release: {
       status: 'available',
       version: '2.18.0',
       canInstall: true,
       notes: bilingualNotes,
-      localizedNotes: { vi: '- **Bản dịch sẵn**: Hiển thị ngay' },
-      releaseUrl: 'https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v2.18.0'
+      localizedNotes: { 'zh-TW': '- **預載說明**：立即顯示繁中' },
+      releaseUrl: 'https://github.com/PingpowerTW/agy-powertools/releases/tag/v2.18.0'
     }
   });
   ui2.find(ui2.render(), 'agy-check-update').props.onClick();
   await tick();
   const preloadedTree = ui2.render();
-  assert.match(ui2.collectText(ui2.find(preloadedTree, 'agy-release-notes-body')), /Bản dịch sẵn/);
+  assert.match(ui2.collectText(ui2.find(preloadedTree, 'agy-release-notes-body')), /立即顯示繁中/);
   ui2.effects[3]?.();
   await tick();
   assert.equal(ui2.calls.some(c => c.method === 'update.localizeNotes'), false);

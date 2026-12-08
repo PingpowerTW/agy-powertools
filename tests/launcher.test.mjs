@@ -581,10 +581,10 @@ test('Sidecar Aux Pane Web UI serves post-update prompt copy, enforces token aut
   });
   try {
     const html = renderAuxPaneHtml({ version: '2.13.0', language: 'zh-CN' });
-    assert.ok(html.includes('需要重启 Antigravity 以启用 Powertools 插件'));
-    assert.ok(html.includes('复制启动命令'));
-    assert.ok(html.includes('检查插件更新'));
-    assert.ok(html.includes('复制诊断信息'));
+    assert.ok(html.includes('需要重啟 Antigravity 以啟用 Powertools 外掛'));
+    assert.ok(html.includes('複製啟動命令'));
+    assert.ok(html.includes('檢查外掛更新'));
+    assert.ok(html.includes('複製診斷資訊'));
     assert.ok(html.includes('id="mac-auto-relaunch-row"'));
     assert.ok(html.includes('id="mac-auto-relaunch-toggle"'));
     assert.ok(html.includes("data.platform === 'darwin'"));
@@ -852,7 +852,7 @@ test('isRemoteSshEnvironment detects headless SSH remote hosts without false pos
   assert.equal(isRemoteSshEnvironment({ platform: 'linux', env: { WAYLAND_DISPLAY: 'wayland-0' } }), false);
   assert.equal(isRemoteSshEnvironment({ platform: 'win32', env: { SSH_CONNECTION: '1.2.3.4 22' } }), false);
   const html = renderAuxPaneHtml({ version: '2.12.8', language: 'zh-CN' });
-  assert.ok(html.includes('当前处于 SSH 远端模式'));
+  assert.ok(html.includes('目前處於 SSH 遠端模式'));
 });
 
 test('scheduleRelaunchWithDebugPort reads saved proxy settings across platforms without creating shortcuts', () => {

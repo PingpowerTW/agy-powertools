@@ -427,7 +427,7 @@ test('PR #175 title auto-renamer has zero idle cost when disabled, renames new t
     purgeCacheCalls = 0;
     const enabled = await mock1.rpc(1, {
       method: 'settings.set',
-      settings: { language: 'zh-CN', betaThinkingTranslate: false, betaThinkingTrigger: 'manual', betaSidebarTitleTranslate: true }
+      settings: { language: 'zh-TW', betaThinkingTranslate: false, betaThinkingTrigger: 'manual', betaSidebarTitleTranslate: true }
     });
     assert.equal(enabled.betaSidebarTitleTranslate, true);
 
@@ -963,35 +963,35 @@ test('betaTranslateTargetLang resolves host RPC fallbacks and aborts in-flight r
 
     await mock.rpc(1, {
       method: 'settings.set',
-      settings: { language: 'zh-CN', betaThinkingTranslate: true, betaActivityTranslate: true, betaTranslateTargetLang: 'ja' }
+      settings: { language: 'zh-TW', betaThinkingTranslate: true, betaActivityTranslate: true, betaTranslateTargetLang: 'en' }
     });
 
-    // Omitting request.targetLang falls back to resolveTranslateTargetLang(settings) => 'ja'
-    const trRes = await mock.rpc(2, { method: 'beta.translateThinking', text: 'Inspect cache' });
+    // Omitting request.targetLang falls back to resolveTranslateTargetLang(settings) => 'en'
+    const trRes = await mock.rpc(2, { method: 'beta.translateThinking', text: '檢查快取' });
     assert.equal(trRes.ok, true);
-    assert.equal(trRes.text, '[ja] Inspect cache');
-    const batchRes = await mock.rpc(3, { method: 'beta.translateBatch', texts: ['Check tests'] });
+    assert.equal(trRes.text, '[en] 檢查快取');
+    const batchRes = await mock.rpc(3, { method: 'beta.translateBatch', texts: ['檢查測試'] });
     assert.equal(batchRes.ok, true);
-    assert.equal(batchRes.results[0].text, '[ja] Check tests');
-    assert.deepEqual(seenThinkingTargets, ['ja']);
-    assert.deepEqual(seenBatchTargets, ['ja']);
+    assert.equal(batchRes.results[0].text, '[en] 檢查測試');
+    assert.deepEqual(seenThinkingTargets, ['en']);
+    assert.deepEqual(seenBatchTargets, ['en']);
 
     // Switching betaTranslateTargetLang while a request is in-flight aborts the request WITHOUT purging cache
     const heldPromise = mock.rpc(4, { method: 'beta.translateThinking', reqId: 'hold-1', text: 'HOLD' });
     await new Promise(r => setImmediate(r));
     purgeCalls = 0;
-    await mock.rpc(5, { method: 'settings.set', settings: { betaTranslateTargetLang: 'en' } });
+    await mock.rpc(5, { method: 'settings.set', settings: { betaTranslateTargetLang: 'zh-TW' } });
     const heldReply = await heldPromise;
     assert.equal(abortedInFlight, true);
     assert.equal(heldReply.aborted, true);
     assert.equal(purgeCalls, 0, 'changing betaTranslateTargetLang must preserve disk translation cache');
     void releasePending;
 
-    // Resetting betaTranslateTargetLang back to '' falls back to UI language (zh-CN)
+    // Resetting betaTranslateTargetLang back to '' falls back to UI language (zh-TW)
     await mock.rpc(6, { method: 'settings.set', settings: { betaTranslateTargetLang: '' } });
     const fallbackRes = await mock.rpc(7, { method: 'beta.translateThinking', text: 'Inspect cache' });
     assert.equal(fallbackRes.ok, true);
-    assert.equal(fallbackRes.text, '[zh-CN] Inspect cache');
+    assert.equal(fallbackRes.text, '[zh-TW] Inspect cache');
   } finally {
     await stop?.();
     globalThis.fetch = originalFetch;

@@ -152,7 +152,7 @@ test('native host uses the saved channel for startup, manual checks, localizatio
     urls.push(url);
     if (url.endsWith('/releases?per_page=10')) return Response.json([{ tag_name: 'v' + beta, prerelease: true }]);
     if (url.endsWith('/releases/latest')) return Response.json({ tag_name: 'v' + stable });
-    if (url.endsWith('/v' + beta + '/docs/README_FR.md')) return new Response('### v' + beta + '\nNotes FR');
+    if (url.endsWith('/v' + beta + '/docs/README_ZH_TW.md')) return new Response('### v' + beta + '\n繁中測試版說明');
     assert.fail(url);
   });
   let receive, reply, installChannel;
@@ -185,8 +185,8 @@ test('native host uses the saved channel for startup, manual checks, localizatio
     };
     assert.equal((await request('update.autoCheck')).version, beta);
     assert.equal((await request('update.check')).channel, 'beta');
-    assert.equal((await request('update.localizeNotes', { version: beta, language: 'fr' })).notes, 'Notes FR');
-    assert.equal(JSON.parse(readFileSync(file)).latest.localizedNotes.fr, 'Notes FR');
+    assert.equal((await request('update.localizeNotes', { version: beta, language: 'zh-TW' })).notes, '繁中測試版說明');
+    assert.equal(JSON.parse(readFileSync(file)).latest.localizedNotes['zh-TW'], '繁中測試版說明');
     assert.equal((await request('update.dismiss', { version: beta })).dismissedVersion, beta);
     await request('update.install', { version: beta, channel: 'stable' });
     assert.equal(installChannel, 'beta');

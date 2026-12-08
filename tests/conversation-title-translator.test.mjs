@@ -234,9 +234,9 @@ test('placeholder detection, title skipping, and sanitization protect non-transl
 
   assert.equal(shouldSkipConversationTitle('Google Gemini Demolab Repository Review', 'en'), true);
   assert.equal(shouldSkipConversationTitle('长征精神与青年科研报国PPT', 'en'), false);
-  assert.equal(shouldSkipConversationTitle('サイドバーの会話タイトル翻訳', 'ja'), true);
-  assert.equal(shouldSkipConversationTitle('사이드바 대화 제목 번역', 'ko'), true);
-  assert.equal(shouldSkipConversationTitle('Привет мир тест', 'ru'), true);
+  assert.equal(shouldSkipConversationTitle('サイドバーの会話タイトル翻訳', 'ja'), false);
+  assert.equal(shouldSkipConversationTitle('사이드바 대화 제목 번역', 'ko'), false);
+  assert.equal(shouldSkipConversationTitle('Привет мир тест', 'ru'), false);
 
   assert.equal(sanitizeTranslatedTitle('"Google Gemini Demolab 仓库评测"\n', 'Google Gemini Demolab Repository Review'), 'Google Gemini Demolab 仓库评测');
   assert.equal(sanitizeTranslatedTitle('「Magpie 路由原理」', 'Magpie Routing Principle'), 'Magpie 路由原理');
@@ -837,7 +837,7 @@ test('createConversationTitleAutoRenamer honors betaTranslateTargetLang independ
     const startMs = Date.parse('2026-06-01T00:00:00Z');
     const createdIso = new Date(startMs + 2000).toISOString();
     const convs = new Map([
-      ['conv-zh-to-en', { id: 'conv-zh-to-en', metadata: { createTime: createdIso }, annotations: { title: '修复缓存失效问题' } }],
+      ['conv-zh-to-en', { id: 'conv-zh-to-en', metadata: { createTime: createdIso }, annotations: { title: 'キャッシュ修復テスト' } }],
       ['conv-en-to-ja', { id: 'conv-en-to-ja', metadata: { createTime: createdIso }, annotations: { title: 'Refactor cache invalidation' } }]
     ]);
     const updates = [];
@@ -891,25 +891,25 @@ test('createConversationTitleAutoRenamer honors betaTranslateTargetLang independ
       now: () => startMs + 5000
     });
 
-    // UI is zh-CN, target is en -> Chinese title translates to en, English title is skipped as already target language
+    // 1. UI is zh-CN (normalized to zh-TW), target is en -> English title skipped, non-English fails once
     await renamer.pollOnce();
     assert.equal(convs.get('conv-en-to-ja').annotations.title, 'Refactor cache invalidation');
     assert.equal(seenTargets.length, 1);
-    assert.deepEqual(seenTargets[0], { text: '修复缓存失效问题', targetLang: 'en' });
+    assert.deepEqual(seenTargets[0], { text: 'キャッシュ修復テスト', targetLang: 'en' });
 
-    // Switching betaTranslateTargetLang clears failure counter in sync() and translates using the new target language
-    settings.betaTranslateTargetLang = 'ja';
+    // 2. Switching betaTranslateTargetLang to zh-TW resets failure counters & translates using new target language ('zh-TW')
+    settings.betaTranslateTargetLang = 'zh-TW';
     renamer.sync();
     await renamer.pollOnce();
-    assert.equal(convs.get('conv-zh-to-en').annotations.title, '[ja] 修复缓存失效问题');
-    assert.deepEqual(seenTargets[1], { text: '修复缓存失效问题', targetLang: 'ja' });
+    assert.equal(convs.get('conv-zh-to-en').annotations.title, '[zh-TW] キャッシュ修復テスト');
+    assert.deepEqual(seenTargets[1], { text: 'キャッシュ修復テスト', targetLang: 'zh-TW' });
 
-    // Clearing betaTranslateTargetLang falls back to UI language (zh-CN)
+    // 3. Clearing betaTranslateTargetLang falls back to UI language (zh-TW normalized from zh-CN)
     convs.set('conv-fallback', { id: 'conv-fallback', metadata: { createTime: createdIso }, annotations: { title: 'Debug proxy startup' } });
     settings.betaTranslateTargetLang = '';
     renamer.sync();
     await renamer.pollOnce();
-    assert.equal(convs.get('conv-fallback').annotations.title, '[zh-CN] Debug proxy startup');
+    assert.equal(convs.get('conv-fallback').annotations.title, '[zh-TW] Debug proxy startup');
     assert.equal(updates.length, 2);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -1068,7 +1068,7 @@ test('custom AI title rules rewrite same-language titles once using the independ
   assert.deepEqual(await renamer.pollOnce(), { ok: true, renamed: 1 });
   assert.deepEqual(updates, [['target', '更新限额统计']]);
   assert.equal(payloads.length, 1);
-  assert.match(payloads[0].messages[0].content, /zh-CN/);
+  assert.match(payloads[0].messages[0].content, /zh-TW/);
   assert.match(payloads[0].messages[0].content, /Use an action verb/);
   assert.equal(payloads[0].max_tokens, 2048);
   settings.betaSidebarTitlePrompt = 'Use a noun';
@@ -1087,7 +1087,7 @@ test('manual title inference holds its own lock while polling finishes and stops
   assert.deepEqual(await renamer.retitleConversation(''), { ok: false, code: 'no-conversation' });
   const manual = renamer.retitleConversation('target');
   const input = await started.promise;
-  assert.equal(input.targetLang, 'zh-CN');
+  assert.equal(input.targetLang, 'zh-TW');
   assert.equal(input.text, '整理旧标题');
   assert.deepEqual(await renamer.pollOnce(), { ok: true, renamed: 0 });
   assert.deepEqual(await renamer.retitleConversation('target'), { ok: false, code: 'busy' });

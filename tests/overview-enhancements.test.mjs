@@ -530,8 +530,8 @@ test('Issue #275 Item 2: Model statistics TTFT P50/P90 sub-second tooltip and To
   const zhTtftTip = zhUi.find(zhNeonRow, 'agy-model-avg-ttft').props['data-pt-tip'];
   const zhTokTip = zhUi.find(zhNeonRow, 'agy-model-tokens').props['data-pt-tip'];
   assert.ok(zhTtftTip.includes('平均: 973ms'));
-  assert.ok(zhTtftTip.includes('已排除短尾缓冲: 1'));
-  assert.ok(zhTokTip.includes('未缓存输入: 5K'));
+  assert.ok(zhTtftTip.includes('已排除短尾緩衝: 1'));
+  assert.ok(zhTokTip.includes('未快取輸入: 5K'));
   assert.ok(zhTokTip.includes('思考 Token: 1K'));
   assert.equal(FORBIDDEN_DOTS.test(zhTtftTip + zhTokTip), false);
 
@@ -573,7 +573,7 @@ test('Issue #275 UI polish: Original 371-cell Heatmap restored & Usage/Device di
     const cards = ui.findAll(dist, n => n.type === 'section' && n.props?.className === 'pt-card');
     assert.equal(cards.length, 2);
     assert.ok(ui.collectText(cards[0]).includes('Token 分布'));
-    assert.ok(ui.collectText(cards[1]).includes('费用分布'));
+    assert.ok(ui.collectText(cards[1]).includes('費用分布'));
     assert.ok(ui.find(cards[0], 'agy-usage-donut'));
     assert.ok(ui.find(cards[1], 'agy-cost-donut'));
     const tokenLegend = ui.find(cards[0], 'agy-distribution-legend');
@@ -626,8 +626,8 @@ test('Issue #275 UI polish: Original 371-cell Heatmap restored & Usage/Device di
     assert.ok(devDist.props.className.includes('pt-grid2'));
     const devCards = ui.findAll(devDist, n => n.type === 'section' && n.props?.className === 'pt-card');
     assert.equal(devCards.length, 2);
-    assert.ok(ui.collectText(devCards[0]).includes('设备 Token 分布'));
-    assert.ok(ui.collectText(devCards[1]).includes('设备费用分布'));
+    assert.ok(ui.collectText(devCards[0]).includes('裝置 Token 分布'));
+    assert.ok(ui.collectText(devCards[1]).includes('裝置費用分布'));
     assert.ok(ui.find(devCards[0], 'agy-device-distribution-row-dev-2'));
     assert.ok(ui.find(devCards[1], 'agy-device-distribution-cost-row-dev-2'));
     ui.dispose();
@@ -648,7 +648,7 @@ test('Issue #275 Item 4: Unpriced coverage hint (shown only when priced < total)
     });
     const hint = ui.find(partialTree, 'agy-overview-unpriced-hint');
     assert.ok(hint);
-    assert.equal(ui.collectText(hint).trim(), '已定价 1 / 2 次请求');
+    assert.equal(ui.collectText(hint).trim(), '已定價 1 / 2 次請求');
     assert.equal(FORBIDDEN_DOTS.test(hint.props['data-pt-tip']), false);
 
     // 100% priced -> hint omitted (zero noise)

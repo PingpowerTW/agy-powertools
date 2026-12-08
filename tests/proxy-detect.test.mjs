@@ -132,7 +132,7 @@ test('updates tunnel release metadata and localized notes through Windows and ma
   const raw = createSelfSignedCert('raw.githubusercontent.com');
   const targets = {
     'api.github.com': https.createServer(api, (_req, res) => res.end('{"tag_name":"v2.0.0"}')),
-    'raw.githubusercontent.com': https.createServer(raw, (_req, res) => res.end('### v2.0.0\nNotes FR'))
+    'raw.githubusercontent.com': https.createServer(raw, (_req, res) => res.end('### v2.0.0\n繁中更新說明'))
   };
   const routes = [];
   const proxy = await listenTcp(socket => socket.once('data', data => {
@@ -155,10 +155,10 @@ test('updates tunnel release metadata and localized notes through Windows and ma
       fallback: () => assert.fail('unexpected direct request')
     });
     const result = await checkForUpdates({
-      currentVersion: '1.0.0', project: { githubUrl: 'https://github.com/test/project' }, language: 'fr', fetcher
+      currentVersion: '1.0.0', project: { githubUrl: 'https://github.com/test/project' }, language: 'zh-TW', fetcher
     });
     assert.equal(result.status, 'available');
-    assert.equal(result.localizedNotes.fr, 'Notes FR');
+    assert.equal(result.localizedNotes['zh-TW'], '繁中更新說明');
     assert.deepEqual(routes, Object.keys(targets));
   }
 });

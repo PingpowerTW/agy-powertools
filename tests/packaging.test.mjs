@@ -451,8 +451,8 @@ test('checkout and worktree destinations keep source files during install and li
   assert.equal(existsSync(join(s.paths.data, 'optional-components')), false);
 });
 
-test('safety monitor runtime and locale modules are required in release archives', () => {
-  for (const path of ['lib/safety-monitor.mjs', 'lib/locales/safety-monitor.mjs']) {
+test('safety monitor and locale index modules are required in release archives', () => {
+  for (const path of ['lib/safety-monitor.mjs', 'lib/locales/index.mjs']) {
     assert(bundle.files.some(file => file.path === path));
     const files = bundle.files.filter(file => file.path !== path);
     assert.throws(() => validatePackage({ ...bundle, files }), error => error.message.includes(path));
@@ -463,7 +463,7 @@ test('Wave 4 Claude bridge, companion mods registry/docs, and locale modules are
   const wave4Required = [
     'lib/claude-bridge.mjs',
     'lib/companion-mods.mjs',
-    'lib/locales/wave4.mjs',
+    'lib/locales/webdav.mjs',
     'plugins/registry.json',
     'docs/COMPANION_PLUGINS.md'
   ];
@@ -473,5 +473,6 @@ test('Wave 4 Claude bridge, companion mods registry/docs, and locale modules are
     assert.throws(() => validatePackage({ ...bundle, files }), error => error.message.includes(path));
   }
   const updateMgrSrc = readFileSync(join(repoRoot, 'lib', 'update-manager.mjs'), 'utf8');
-  assert.ok(updateMgrSrc.includes("'locales/wave4'"), 'update-manager.mjs must bootstrap locales/wave4');
+  assert.ok(updateMgrSrc.includes("'locales/index'"), 'update-manager.mjs must bootstrap locales/index');
+  assert.ok(updateMgrSrc.includes("'locales/webdav'"), 'update-manager.mjs must bootstrap locales/webdav');
 });

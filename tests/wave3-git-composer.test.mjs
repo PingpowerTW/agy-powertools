@@ -625,10 +625,10 @@ test('listWorkspaceBranches and switchWorkspaceBranch list worktree occupancy, s
   assert.equal(opBlocked.code, 'OPERATION_IN_PROGRESS');
 });
 
-test('Wave 3 runtime modules lib/git-context.mjs and lib/locales/wave3.mjs are packaged and validated as required', () => {
+test('Wave 3 runtime modules lib/git-context.mjs and lib/locales/index.mjs are packaged and validated as required', () => {
   const pkgRoot = fileURLToPath(new URL('..', import.meta.url));
   const bundle = collectPackage(pkgRoot);
   assert.equal(bundle.files.some(f => f.path.replace(/\\/g, '/') === 'lib/git-context.mjs'), true);
-  assert.equal(bundle.files.some(f => f.path.replace(/\\/g, '/') === 'lib/locales/wave3.mjs'), true);
+  assert.equal(bundle.files.some(f => f.path.replace(/\\/g, '/') === 'lib/locales/index.mjs'), true);
   validatePackage(bundle, bundle.version);
 });

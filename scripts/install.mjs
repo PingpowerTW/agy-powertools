@@ -11,19 +11,19 @@ try{
   const result=await installPlugin({source:resolve(dirname(fileURLToPath(import.meta.url)),'..'),home:homeIndex>=0?args[homeIndex+1]:undefined});
   if(args.includes('--json'))console.log(JSON.stringify(result));
   else{
-    console.log(`已安装 Agy Powertools ${result.version}`);
-    console.log('请重新打开 Antigravity，安装过程中没有关闭客户端。');
+    console.log(`已安裝 Agy Powertools ${result.version}`);
+    console.log('請重新開啟 Antigravity，安裝過程中未關閉用戶端。');
     if(result.sidecarNodeWarning){
       console.log(`警告：${result.sidecarNodeWarning}`);
     }
     if(process.platform==='darwin'){
       if(result.removedLegacyMacApps?.length){
-        console.log('已自动清理旧版冗余启动器 Antigravity (Powertools).app。');
+        console.log('已自動清理舊版冗餘啟動器 Antigravity (Powertools).app。');
       }
-      console.log('macOS 提示：以后直接正常打开原版 Antigravity 即可，冷启动无调试端口时会自动带参数重启一次启用插件（可在设置或右侧 Powertools 面板关闭自动重启并改为手动点击重启）。');
+      console.log('macOS 提示：日後直接正常開啟原版 Antigravity 即可，冷啟動無除錯連接埠時會自動帶參數重啟一次啟用外掛（可在設定或右側 Powertools 面板關閉自動重啟並改為手動點擊重啟）。');
     }
     if(isWslEnvironment()&&!/^\/(?:usr\/local\/bin|usr\/bin|bin)\//.test(process.execPath)&&!hasStandardPosixNode()){
-      console.log(`WSL2 提示：当前 Node.js 位于 ${process.execPath}。由于 Antigravity 通过非登录 Shell 启动 WSL2 后端，若插件未加载，建议执行：sudo ln -sf "${process.execPath}" /usr/local/bin/node`);
+      console.log(`WSL2 提示：目前 Node.js 位於 ${process.execPath}。由於 Antigravity 透過非登入 Shell 啟動 WSL2 後端，若外掛未載入，建議執行：sudo ln -sf "${process.execPath}" /usr/local/bin/node`);
     }
   }
-}catch(error){console.error('安装失败：'+error.message);process.exitCode=1;}
+}catch(error){console.error('安裝失敗：'+error.message);process.exitCode=1;}

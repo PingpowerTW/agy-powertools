@@ -638,9 +638,9 @@ test('Sidecar enforces auth, host roots and live settings on all routes', async 
       assert.equal((await get(route, { file: docx })).status, 403);
     }
 
-    const localized = renderOfficePreviewHtml({ language: 'fr', text: (_zh, en) => en === 'Office Preview' ? 'Aperçu <Office>' : en });
-    assert.match(localized, /<html lang="fr">/);
-    assert.match(localized, /Aperçu \\u003cOffice>/);
+    const localized = renderOfficePreviewHtml({ language: 'zh-TW', text: (_zh, en) => en === 'Office Preview' ? '繁中預覽 <Office>' : en });
+    assert.match(localized, /<html lang="zh-TW">/);
+    assert.match(localized, /繁中預覽 \\u003cOffice>/);
   } finally {
     await new Promise(resolve => server.close(resolve));
     rmSync(root, { recursive: true, force: true });
@@ -1572,7 +1572,7 @@ test('native host scopes Office RPCs and re-probes local-only access after rende
     assert.equal(injectedWhileDisabled, false);
 
     const disabledParse = await callRpc(2, 'office.parseExcel', { uri: pathToFileURL(insideCsv).href });
-    assert.match(String(disabledParse?.error || ''), /关闭/);
+    assert.match(String(disabledParse?.error || ''), /關閉/);
 
     // 2. Enable officePreview=true: ensureLoaded injects vendor + UI; inside-workspace succeeds; spoofed roots rejected
     settings.set({ officePreview: true });
@@ -1689,7 +1689,7 @@ test('startSidecarWebUi mounts Office Preview routes ahead of generic routes, re
   });
 
   let officeEnabled = false;
-  let currentLang = 'fr';
+  let currentLang = 'zh-TW';
   const token = 'sidecar-test-token-164';
   const closeWebUi = await startSidecarWebUi({
     port,
@@ -1720,7 +1720,7 @@ test('startSidecarWebUi mounts Office Preview routes ahead of generic routes, re
     const htmlRes = await fetch(`${base}/office-preview?token=${token}`);
     assert.equal(htmlRes.status, 200);
     const html = await htmlRes.text();
-    assert.match(html, /Aperçu Office/);
+    assert.match(html, /Office 預覽/);
 
     const vendorRes = await fetch(`${base}/office-vendor.js`);
     assert.equal(vendorRes.status, 200);

@@ -817,7 +817,7 @@ test('UI renders companion adapter trust toggle, picker rail, and 13-language lo
 
   const badge = findByTestId(tree, 'agy-mod-adapter-badge-agy-powertools-mods-cursor');
   assert.ok(badge, 'Adapter badge should appear on installed companion mod card');
-  assert.equal(collectText(badge), '子智能体适配器');
+  assert.equal(collectText(badge), '子智能體適配器');
 
   // Open mod popover and toggle trust ON
   const actionBtn = findByTestId(tree, 'agy-mod-action-agy-powertools-mods-cursor');
@@ -834,7 +834,7 @@ test('UI renders companion adapter trust toggle, picker rail, and 13-language lo
   tree = renderTree(React.createElement(panels.Settings, {}));
   await flushEffects();
   tree = renderTree(React.createElement(panels.Settings, {}));
-  assert.equal(collectText(findByTestId(tree, 'agy-mod-adapter-badge-agy-powertools-mods-cursor')), '子智能体已启用');
+  assert.equal(collectText(findByTestId(tree, 'agy-mod-adapter-badge-agy-powertools-mods-cursor')), '子智能體已啟用');
   assert.ok(findByTestId(tree, 'agy-ext-picker-rail-mod:cursor-cli'), 'Trusted companion rail should render in model picker');
   assert.ok(findByTestId(tree, 'agy-setting-externalWorkerTarget-option-mod:cursor-cli::default'));
   assert.ok(findByTestId(tree, 'agy-setting-externalWorkerTarget-option-mod:cursor-cli::cursor-auto'));
@@ -848,27 +848,7 @@ test('UI renders companion adapter trust toggle, picker rail, and 13-language lo
   assert.equal(currentOpts.externalWorkerTarget, '');
   panels.dispose?.();
 
-  // Verify 13-language localization parity for all new adapter keys & zero forbidden dots
-  const newKeys = [
-    'Companion mod',
-    'Subagent adapter',
-    'Subagent enabled',
-    'Enable as subagent backend',
-    'When enabled, Powertools runs this adapter locally as a Node subprocess. Only trust plugins whose source you have reviewed.',
-    'Adapter default',
-    'Checking companion adapter…',
-    'Companion adapter unavailable',
-    'Confirm the companion tool is installed and signed in locally, then click refresh to retry.',
-    'The selected companion adapter is not trusted yet. Enable it under Plugins for Powertools first.'
-  ];
-  for (const lang of SUPPORTED_LANGUAGES.filter(l => !['zh-CN', 'zh-TW', 'en'].includes(l))) {
-    const pack = getLocalePack(lang);
-    assert.ok(pack, `Missing locale pack for ${lang}`);
-    for (const key of newKeys) {
-      const val = pack.uiEntries[key];
-      assert.equal(typeof val, 'string', `Missing "${key}" in ${lang}`);
-      assert.ok(val.trim().length > 0, `Empty "${key}" in ${lang}`);
-      assert.equal(FORBIDDEN_DOT_RE.test(val), false, `Forbidden dot in ${lang} for "${key}": ${val}`);
-    }
-  }
+  // Verify supported languages are restricted to zh-TW and en and no deleted packs remain
+  assert.deepEqual([...SUPPORTED_LANGUAGES], ['zh-TW', 'en']);
+  assert.equal(getLocalePack('fr'), null);
 });
