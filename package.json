@@ -5,7 +5,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/WhiteBr1ck/agy-powertools.git"
+    "url": "https://github.com/PingpowerTW/agy-powertools.git"
   },
   "type": "module",
   "engines": {
@@ -17,6 +17,7 @@
     "preview:native": "node scripts/native-preview.mjs",
     "build:calendar": "node scripts/build-calendar.mjs",
     "build:office": "node scripts/build-office-vendor.mjs",
+    "build:native": "node scripts/build-native-bundle.mjs",
     "uninstall:local": "node scripts/uninstall.mjs",
     "build:release": "node scripts/build-release.mjs"
   },

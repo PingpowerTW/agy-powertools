@@ -1308,7 +1308,7 @@ test('autoAllow settings validate cleanly and keep autoAllow strictly non-portab
 
     store.set({ autoAllow: true, autoAllowScope: 'session', autoAllowTurboOnly: false });
     const saved = createSettingsStore(dir).get();
-    assert.equal(saved.autoAllow, true);
+    assert.equal(saved.autoAllow, false);
     assert.equal(saved.autoAllowScope, 'session');
     assert.equal(saved.autoAllowTurboOnly, false);
 

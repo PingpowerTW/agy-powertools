@@ -435,6 +435,50 @@ test('runClaudeExec rejects workspace-exec on Claude Code < 2.1.259 without spaw
   assert.equal(roRes.text, 'Edited');
   assert.equal(roArgs[0].includes('--permission-prompts'), false);
   assert.ok(roArgs[0].includes('--disallowedTools'));
+
+  // 6. full-access never emits --dangerously-skip-permissions unless AGY_ALLOW_DANGEROUS_CLAUDE=1
+  const safeFullArgs = [];
+  await runClaudeExec({
+    binPath: '/usr/local/bin/claude',
+    cliVersion: '2.1.336',
+    prompt: 'Full access check',
+    permission: 'full-access',
+    permissionCeiling: 'full-access',
+    env: {},
+    spawnFn: (_cmd, args) => {
+      safeFullArgs.push(args);
+      return makeFakeChild({
+        onStdinEnd: (_stdin, child) => {
+          child.stdout.write(`${JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: 'Done', usage: { input_tokens: 5, output_tokens: 2 } })}\n`);
+          child.stdout.end();
+          child.emit('close', 0);
+        }
+      });
+    }
+  });
+  assert.equal(safeFullArgs[0].includes('--dangerously-skip-permissions'), false);
+  assert.ok(safeFullArgs[0].includes('--permission-prompts'));
+
+  const optedFullArgs = [];
+  await runClaudeExec({
+    binPath: '/usr/local/bin/claude',
+    cliVersion: '2.1.336',
+    prompt: 'Opted dangerous check',
+    permission: 'full-access',
+    permissionCeiling: 'full-access',
+    env: { AGY_ALLOW_DANGEROUS_CLAUDE: '1' },
+    spawnFn: (_cmd, args) => {
+      optedFullArgs.push(args);
+      return makeFakeChild({
+        onStdinEnd: (_stdin, child) => {
+          child.stdout.write(`${JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: 'Done', usage: { input_tokens: 5, output_tokens: 2 } })}\n`);
+          child.stdout.end();
+          child.emit('close', 0);
+        }
+      });
+    }
+  });
+  assert.equal(optedFullArgs[0].includes('--dangerously-skip-permissions'), true);
 });
 
 test('runClaudeExec isolates stream-json state by (parent_tool_use_id, message.id) across interleaved parent and nested subagent events', async () => {

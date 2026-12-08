@@ -1281,8 +1281,8 @@ test('sidebar monitor decorates running rows with flowing beam, hides only 4-dot
 
 test('nativeSource bundles native-sidebar-monitor.js before native-ui.js and native-ui mounts RunningGroup after management nav', () => {
   const bundle = nativeSource('https://127.0.0.1:1234', []);
-  const monitorIdx = bundle.indexOf('globalThis.__agySidebarMonitor = createSidebarMonitor');
-  const uiIdx = bundle.indexOf('globalThis.__agyPowertools = {');
+  const monitorIdx = bundle.search(/globalThis\.__agySidebarMonitor\s*=\s*createSidebarMonitor/);
+  const uiIdx = bundle.search(/globalThis\.__agyPowertools\s*=\s*\{/);
   assert.ok(monitorIdx > 0, 'native-sidebar-monitor.js should be bundled in nativeSource');
   assert.ok(uiIdx > monitorIdx, 'native-sidebar-monitor.js should load before native-ui.js');
 

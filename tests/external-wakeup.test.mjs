@@ -71,7 +71,7 @@ test('PreToolUse hook script: fast no-op for non-matching tools, captures authen
     const hooksCfg = JSON.parse(readFileSync(resolve('hooks.json'), 'utf8'));
     assert.equal(hooksCfg['agy-powertools-telemetry']?.enabled, false);
     const wakeHook = hooksCfg['agy-powertools/external-wakeup'];
-    assert.equal(wakeHook?.enabled, true);
+    assert.equal(wakeHook?.enabled, false);
     assert.ok(Array.isArray(wakeHook?.PreToolUse) && wakeHook.PreToolUse.length === 1);
     const matcherRe = new RegExp(wakeHook.PreToolUse[0].matcher);
     assert.equal(matcherRe.test('mcp_tool'), true);
@@ -367,7 +367,7 @@ test('End-to-end single-worker reactive wakeup via Sidecar /external-worker/wake
     nativePushAvailable: true,
     via: 'sidecar',
     sidecarAvailable: true,
-    preToolHookConfigured: true
+    preToolHookConfigured: false
   });
   const activeEntry = listRes.payload.activeWorkers.find(w => w.sessionId === launch.payload.sessionId);
   assert.ok(activeEntry);

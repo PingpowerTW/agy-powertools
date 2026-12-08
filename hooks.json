@@ -17,7 +17,7 @@
     ]
   },
   "agy-powertools/external-wakeup": {
-    "enabled": true,
+    "enabled": false,
     "PreToolUse": [
       {
         "matcher": "mcp_tool|.*external_worker_run.*|.*external_wait_workers.*",

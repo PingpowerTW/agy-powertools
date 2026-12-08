@@ -191,7 +191,7 @@ test('终端快捷键行翻译但终端输出保持原样', () => {
   observerCallback([{ type: 'childList', target: { nodeType: 1, closest: () => null }, addedNodes: [inserted] }]);
   assert.equal(inserted.nodeValue, '终端：全选');
   context.__agyLocalization.apply('zh-TW', false);
-  assert.deepEqual(nodes.map(node => node.nodeValue), ['終端：新增到聊天', '終端：全選', 'Terminal: Add to Chat', 'Terminal: Select All', '終端：全選']);
+  assert.deepEqual(nodes.map(node => node.nodeValue), ['終端機：新增到聊天', '終端機：全選', 'Terminal: Add to Chat', 'Terminal: Select All', '終端機：全選']);
   context.__agyLocalization.apply('en', false);
   assert.deepEqual(nodes.map(node => node.nodeValue), ['Terminal: Add to Chat', 'Terminal: Select All', 'Terminal: Add to Chat', 'Terminal: Select All', 'Terminal: Select All']);
 });
@@ -329,7 +329,7 @@ test('Traditional Chinese (zh-TW) uses Taiwan IT terminology, converts UI string
   assert.equal(toZhTw('默认关闭。开启后在窗口缩窄时保持右侧概览侧停不自动隐藏，也可点概览右上角图钉快速切换。'), '預設關閉。開啟後在視窗縮窄時保持右側概覽側停不自動隱藏，也可點概覽右上角圖釘快速切換。');
   assert.equal(toZhTw('动效与侧栏'), '動效與側欄');
   assert.equal(toZhTw('思维过程翻译与双语对照，按 Tab 采纳，已存系统凭据库'), '思維過程翻譯與雙語對照，按 Tab 採納，已存系統憑證庫');
-  assert.equal(toZhTw('高级功能：自定义供应商与粘贴 API 密钥'), '進階功能：自訂供應商與貼上 API 密鑰');
+  assert.equal(toZhTw('高级功能：自定义供应商与粘贴 API 密钥'), '進階功能：自訂供應商與貼上 API 金鑰');
   assert.equal(toZhTw('默认关闭。空闲且输入框为空时在行内显示续写建议，按 Tab 采纳；需在下方配置自定义 AI 模型。'), '預設關閉。空閒且輸入框為空時在行內顯示續寫建議，按 Tab 採納；需在下方配置自訂 AI 模型。');
   assert.equal(toZhTw('5 小时 + 周限额'), '5 小時 + 週限額');
   assert.equal(toZhTw('展开子智能体'), '展開子智能體');
@@ -340,6 +340,9 @@ test('Traditional Chinese (zh-TW) uses Taiwan IT terminology, converts UI string
   assert.equal(toZhTw('调节侧栏运行中会话流光的流动与呼吸速度。'), '調節側邊欄執行中會話流光的流動與呼吸速度。');
   assert.equal(toZhTw('重新检查'), '重新檢查');
   assert.equal(toZhTw('已刷新至最新版本，请重新点击更新'), '已重新整理至最新版本，請重新點擊更新');
+  for (const [src, dst] of [['线程', '執行緒'], ['进程', '行程'], ['终端', '終端機'], ['密钥', '金鑰'], ['端口', '連接埠'], ['变量', '變數'], ['函数', '函式'], ['对象', '物件'], ['数组', '陣列'], ['字符串', '字串'], ['内存', '記憶體'], ['光标', '游標'], ['激活', '啟用'], ['仓库', '儲存庫'], ['并发', '並行']]) {
+    assert.equal(toZhTw(src), dst, `zh-TW term conversion: ${src}`);
+  }
   assert.doesNotMatch(readFileSync('lib/zh-tw.mjs', 'utf8'), /'仍'\s*:\s*'仍'/);
   const simplifiedOnly=/[万亿币种国与个为义于产仅从仓们价优会传体余侧关内写准减凑凭击划则刚创删务动区协单占却历压参发变号后听启周响唤围图圆场声处备头夹实审对导将尝尽层带帮并广库应开异强归当录径忆态总战执扩扬抢护报担拦择挂换据数断无旧时昵显暂机权条来栏树样档检汇没洁浅测浏滚满点热状独环现电监盘码确碍离积称稳筛签简类紧级线组细织终结给络绝统继续缓编缩网联脑范营补装观规视览触计订认让议记许设访证识诊试话询该详语误说请读调败账费资转轮软载较辅辑输边过运这进远违连迟适选遥邮采钟钥钮链销错键钉长闭问闲间阅队阶际险随隐静页顶项顺顿预频题额风馈驻验骤麦标彻么释谈极扫经齐绪购买维铺迁滞册办学杠盖纯纲胶脚觉脉晕译双纳飞叠别轻]/;
   for(const file of ['lib/native-i18n.js','lib/native-panels.js','lib/native-sidebar-monitor.js','lib/native-sidebar-drop.mjs','lib/native-ui.js','lib/native-beta-ai.js','lib/native-office-preview.js','lib/sidecar-ui.mjs','lib/sidecar-office-ui.mjs']){
@@ -1497,7 +1500,7 @@ test('Proxy auto-detect and long-paste attachment strings localize across all 13
     ['检测到的本地代理', '檢測到的本機代理', 'Detected local proxies'],
     ['系统代理', '系統代理', 'System proxy'],
     ['环境变量', '環境變數', 'Env var'],
-    ['本地端口', '本機端口', 'Local port'],
+    ['本地端口', '本機連接埠', 'Local port'],
     ['需鉴权', '需鑑權', 'Auth required'],
     ['粘贴长文本自动转为附件', '貼上長文本自動轉為附件', 'Auto-attach long pasted text'],
     ['默认关闭。长纯文本会转为 .txt 附件。超过 1 MiB 的文本保存在 PowerTools 本地数据目录，并以文件引用插入（上限 32 MiB）。', '預設關閉。長純文本會轉為 .txt 附件。超過 1 MiB 的文本儲存在 PowerTools 本機資料目錄，並以檔案引用插入（上限 32 MiB）。', 'Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local PowerTools data directory and inserted as a file reference (up to 32 MiB).'],
@@ -1554,7 +1557,7 @@ test('v2.18.0 Powertools Subagents and Full-Screen Workspace strings localize cl
     ['工作区权限', '工作區權限', 'Workspace permission'],
     ['仅读取、搜索与审查，不修改文件。', '僅讀取、搜尋與審查，不修改檔案。', 'Read, search, and review only; never modifies files.'],
     ['允许在工作区内读写文件，不运行命令。', '允許在工作區內讀寫檔案，不執行命令。', 'Allow reading and editing workspace files without running commands.'],
-    ['允许修改工作区代码并运行终端命令。', '允許修改工作區程式碼並執行終端命令。', 'Allow editing workspace code and running terminal commands.'],
+    ['允许修改工作区代码并运行终端命令。', '允許修改工作區程式碼並執行終端機命令。', 'Allow editing workspace code and running terminal commands.'],
     ['收起子智能体', '收起子智能體', 'Show fewer subagents'],
     ['返回对话', '返回對話', 'Back to chat'],
     ['完整管理页', '完整管理頁', 'Full dashboard'],
@@ -1578,7 +1581,7 @@ test('v2.18.0 Powertools Subagents and Full-Screen Workspace strings localize cl
     ['模型默认', '模型預設', 'Model default'],
     ['本机 Codex', '本機 Codex', 'Local Codex'],
     ['Codex 默认', 'Codex 預設', 'Codex default'],
-    ['复制终端接管命令', '複製終端接管命令', 'Copy resume command'],
+    ['复制终端接管命令', '複製終端機接管命令', 'Copy resume command'],
     ['刷新模型目录', '重新整理模型目錄', 'Refresh model catalog'],
     ['缓存复用', '快取複用', 'Cache reuse'],
     ['累计输入', '累計輸入', 'Total input'],
@@ -1671,9 +1674,9 @@ test('Wave 5 (v2.18.1 / PR #162/#166/#167/#168/#171/#172/#175) UI strings and dy
     ['已删除桌面快捷方式 Antigravity (Powertools).lnk。', '已刪除桌面捷徑 Antigravity (Powertools).lnk。', 'Deleted desktop shortcut Antigravity (Powertools).lnk.'],
     ['删除桌面快捷方式失败。', '刪除桌面捷徑失敗。', 'Failed to delete desktop shortcut.'],
     ['无法在文件资源管理器中定位快捷方式。', '無法在檔案總管中定位捷徑。', 'Could not reveal shortcut in File Explorer.'],
-    ['已复制直启命令，可用于终端或自定义快捷方式。', '已複製直啟命令，可用於終端或自訂捷徑。', 'Launch command copied for Terminal or custom shortcuts.'],
+    ['已复制直启命令，可用于终端或自定义快捷方式。', '已複製直啟命令，可用於終端機或自訂捷徑。', 'Launch command copied for Terminal or custom shortcuts.'],
     ['Windows 一次直启快捷方式', 'Windows 一次直啟捷徑', 'Windows direct-launch shortcut'],
-    ['在桌面创建 Antigravity (Powertools).lnk，双击一次直启并直接带入独立代理与调试端口，避免无 TUN 冷启动后再重启。', '在桌面建立 Antigravity (Powertools).lnk，雙擊一次直啟並直接帶入獨立代理與除錯端口，避免無 TUN 冷啟動後再重啟。', 'Create Antigravity (Powertools).lnk on your Desktop to launch directly with application proxy and debug flags in one step, avoiding a cold-start relaunch without TUN.'],
+    ['在桌面创建 Antigravity (Powertools).lnk，双击一次直启并直接带入独立代理与调试端口，避免无 TUN 冷启动后再重启。', '在桌面建立 Antigravity (Powertools).lnk，雙擊一次直啟並直接帶入獨立代理與除錯連接埠，避免無 TUN 冷啟動後再重啟。', 'Create Antigravity (Powertools).lnk on your Desktop to launch directly with application proxy and debug flags in one step, avoiding a cold-start relaunch without TUN.'],
     ['创建桌面快捷方式', '建立桌面捷徑', 'Create desktop shortcut'],
     ['在资源管理器中显示', '在檔案總管中顯示', 'Show in Explorer'],
     ['删除快捷方式', '刪除捷徑', 'Delete shortcut'],
@@ -2215,7 +2218,7 @@ test('Issue #208 CLI usage source and hardened PR #196 prompt enhancer strings l
   const pairs = [
     ['全部来源', '全部來源', 'All sources', true],
     ['Antigravity 桌面端', 'Antigravity 桌面端', 'Antigravity Desktop App', true],
-    ['Antigravity CLI 终端', 'Antigravity CLI 終端', 'Antigravity CLI', false],
+    ['Antigravity CLI 终端', 'Antigravity CLI 終端機', 'Antigravity CLI', false],
     ['合并统计 Antigravity CLI 用量', '合併統計 Antigravity CLI 用量', 'Merge Antigravity CLI usage', true],
     [
       '默认开启。桌面端与 agy CLI 默认共用同一 Google 账号配额，建议仅在两端登录不同账号时关闭。',

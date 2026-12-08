@@ -162,6 +162,10 @@ test('sidecar serves GET and HEAD with MIME and security headers and fails close
   assert.equal(page.headers['cache-control'], 'no-store');
   assert.equal(page.headers['referrer-policy'], 'no-referrer');
   assert.equal(page.headers['cross-origin-resource-policy'], 'same-origin');
+  const csp = page.headers['content-security-policy'];
+  assert.ok(csp && csp.includes('sandbox'));
+  assert.equal(csp.includes('allow-same-origin'), false);
+  assert.ok(csp.includes("connect-src 'none'"));
   assert.equal(page.headers['access-control-allow-origin'], undefined);
   const head = await get(origin, entry.urlPath, 'HEAD');
   assert.equal(head.status, 200);
