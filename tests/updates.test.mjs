@@ -728,14 +728,15 @@ test('extractReleaseNotesForLanguage filters bilingual release bodies and preser
 
 test('extractChangelogSection extracts exact stable and prerelease sections without bleeding or unsafe tag injection', () => {
   const pkgVersion = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
-  const guideVi = readFileSync(new URL('../docs/README_VI.md', import.meta.url), 'utf8');
-  const guideTh = readFileSync(new URL('../docs/README_TH.md', import.meta.url), 'utf8');
-  const sectionVi = extractChangelogSection(guideVi, pkgVersion);
-  const sectionTh = extractChangelogSection(guideTh, pkgVersion);
-  assert.ok(sectionVi.length > 100, 'Expected localized Vietnamese changelog section for current version');
-  assert.ok(sectionTh.length > 100, 'Expected localized Thai changelog section for current version');
-  assert.doesNotMatch(sectionVi, /^###\s*v?/m);
-  assert.equal(extractChangelogSection(guideVi, '2.99.99'), '');
+  const guideTw = readFileSync(new URL('../docs/README_ZH_TW.md', import.meta.url), 'utf8');
+  const guideEn = readFileSync(new URL('../README_EN.md', import.meta.url), 'utf8');
+  const sectionTw = extractChangelogSection(guideTw, pkgVersion);
+  const sectionEn = extractChangelogSection(guideEn, pkgVersion);
+  assert.ok(sectionTw.length > 100, 'Expected localized Traditional Chinese changelog section for current version');
+  assert.ok(sectionEn.length > 100, 'Expected English changelog section for current version');
+  assert.doesNotMatch(sectionTw, /^###\s*v?/m);
+  assert.doesNotMatch(sectionEn, /^###\s*v?/m);
+  assert.equal(extractChangelogSection(guideTw, '2.99.99'), '');
   assert.equal(extractChangelogSection('### v2.18.01\n- Other', '2.18.0'), '');
 
   // Prerelease semver tags are supported without falsely matching stable versions
